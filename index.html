@@ -210,6 +210,42 @@
   @media (max-width: 599px) { .naik { right: auto; left: 16px; bottom: 16px; } }
   .kode { font-size: 12px; font-weight: 400; color: var(--muted); text-transform: none; margin: 2px 0 0; }
   .isi .kode + .harga { margin-top: 6px; }
+  .gambar { position: relative; }
+  .buka-detail { all: unset; cursor: pointer; display: block; width: 100%; height: 100%; }
+  .buka-detail:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .nama-produk { all: unset; cursor: pointer; font: inherit; overflow-wrap: anywhere; }
+  .nama-produk:hover { color: var(--primary); text-decoration: underline; }
+  .nama-produk:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .nama-produk::first-letter { text-transform: uppercase; }
+  .tombol-love { width: 40px; height: 40px; border-radius: 99px; border: 1px solid var(--line); background: white; display: grid; place-items: center; padding: 0; flex: none; }
+  .tombol-love svg { width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.8; }
+  .tombol-love.aktif svg { fill: var(--primary); stroke: var(--primary); }
+  .tombol-love.di-foto { position: absolute; top: 8px; right: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .sosial { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+  .bintang { color: #b7791f; font-weight: 700; }
+  .aksi-baris { display: flex; gap: 8px; align-items: center; }
+  @media (max-width: 599px) { .baris-barang .aksi-baris { grid-column: 3; } }
+  .layar.tengah { justify-content: center; align-items: center; padding: 16px; z-index: 11; }
+  .kotak-detail { background: white; border-radius: 12px; width: min(860px, 100%); max-height: 100%; overflow: auto; position: relative; }
+  .tutup-detail { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 99px; border: 1px solid var(--line); background: white; font-size: 24px; line-height: 1; z-index: 1; }
+  .detail-grid { display: grid; gap: 16px; padding: 20px; }
+  @media (min-width: 700px) { .detail-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .detail-foto img { width: 100%; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--line); border-radius: 12px; }
+  .tanpa-foto.besar { aspect-ratio: 1; border: 1px dashed var(--line); border-radius: 12px; background: #f6f8fb; }
+  .tanpa-foto.besar svg { width: 72px; height: 72px; color: var(--brand); }
+  .detail-info h2 { margin: 6px 48px 4px 0; font-size: 22px; line-height: 1.25; overflow-wrap: anywhere; }
+  .detail-info h2::first-letter { text-transform: uppercase; }
+  .daftar-varian { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .varian { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: white; }
+  .varian.aktif { border: 2px solid var(--primary); color: var(--primary); font-weight: 700; }
+  .jumlah-detail { margin-top: 12px; }
+  .aksi-detail { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+  .aksi-detail .merah { flex: 1; }
+  .aksi-detail .tombol-love { width: 44px; height: 44px; }
+  .video-link { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+  .video-link .kecil { width: 100%; }
+  .terkirim p { margin: 0 0 8px; }
+  .terkirim .merah { width: 100%; margin: 4px 0 8px; }
 </style>
 </head>
 <body>
@@ -288,6 +324,8 @@
         <label for="nama-invoice" id="label-nama-invoice" hidden>Nama untuk invoice<input id="nama-invoice"></label>
       </div>
       <label for="catatan">Catatan (opsional)<input id="catatan"></label>
+      <label for="voucher">Kode voucher (opsional)<input id="voucher" autocomplete="off" maxlength="30"></label>
+      <p class="kecil">Potongan dari voucher dicek dan dikonfirmasi penjual di WhatsApp.</p>
       <p class="kecil" id="subtotal"></p>
     </div>
     <div class="laci-kaki">
@@ -298,11 +336,18 @@
   </aside>
 </div>
 
+<div class="layar tengah" id="detail" hidden>
+  <div class="kotak-detail" role="dialog" aria-modal="true" aria-labelledby="judul-detail">
+    <button class="tutup-detail" id="tutup-detail" type="button" aria-label="Tutup detail">×</button>
+    <div id="isi-detail"></div>
+  </div>
+</div>
+
 <script>
 /* ====== TOKO: semua data toko ada di sini. Kosongkan nilai = tidak tampil di halaman. ====== */
 const TOKO = {
   nama: "Aneka Medica",
-  wa: "",                 // format 62xxxxxxxxxx, tanpa +, spasi, atau 0 di depan
+  wa: "6281808274941",    // SEMENTARA (contoh dari owner). Format 62xxxxxxxxxx, tanpa +, spasi, atau 0 di depan
   rating: "",             // angka rating toko, isi hanya kalau sudah pasti
   kota: "Jakarta Utara",
   alamat: "",
@@ -310,13 +355,19 @@ const TOKO = {
   izinToko: "",           // nomor izin toko alat kesehatan
   layaniInvoice: false,   // true = tampilkan opsi "Perlu invoice"
   instagram: "",          // link profil Instagram toko (opsional)
+  facebook: "",           // link halaman Facebook toko (opsional)
   kurir: ["J&T Express", "JNE", "SiCepat", "TIKI", "POS Indonesia"]
 };
 const WA_OK = /^62[1-9]\d{7,12}$/.test(TOKO.wa);
 const KATEGORI = ["Semua", "Stetoskop", "Alat ukur", "Lab & reagen", "Alat bantu", "Lainnya"];
 
-const linkIg = (p) => (/^https:\/\/(www\.)?instagram\.com\//.test(p.ig || "") ? p.ig : "");
-const igProfil = /^https:\/\/(www\.)?instagram\.com\//.test(TOKO.instagram) ? TOKO.instagram : "";
+const POLA_IG = /^https:\/\/(www\.)?instagram\.com\//;
+const POLA_FB = /^https:\/\/((www|m|web)\.)?(facebook\.com|fb\.watch)\//;
+const linkIg = (p) => (POLA_IG.test(p.ig || "") ? p.ig : "");
+const linkFb = (p) => (POLA_FB.test(p.fb || "") ? p.fb : "");
+const igProfil = POLA_IG.test(TOKO.instagram) ? TOKO.instagram : "";
+const fbProfil = POLA_FB.test(TOKO.facebook) ? TOKO.facebook : "";
+const waTampil = TOKO.wa ? ("0" + TOKO.wa.slice(2)).replace(/^(\d{4})(\d{4})(\d+)$/, "$1-$2-$3") : "";
 
 /* Banner promo (iklan). Kosong = bagian ini tidak tampil. Simpan gambar di folder /iklan (saran 1200x500).
    Contoh: { gambar: "/iklan/promo-1.jpg", alt: "Promo stetoskop", link: "https://www.instagram.com/..." } */
@@ -328,7 +379,10 @@ const BERITA = [
 ];
 const linkAman = (u) => (/^(https:\/\/|\/)/.test(u || "") ? u : "");
 
-/* Daftar barang dibaca dari /produk.csv (kolom: no, nama, harga, kategori, foto, ig, tampil). */
+/* Daftar barang dibaca dari /produk.csv.
+   Kolom: no, nama, harga, kategori, foto, ig, fb, varian, terjual, rating, ulasan, tampil.
+   varian: pisahkan dengan |, harga beda pakai =, contoh: Hitam|Navy=1500000
+   terjual, rating, ulasan: isi HANYA dengan angka asli (misalnya dari toko Shopee). Kosong = tidak tampil. */
 let products = [];
 function parseCsv(teks) {
   const baris = []; let sel = "", row = [], q = false;
@@ -346,7 +400,9 @@ function parseCsv(teks) {
 function bacaProduk(teks) {
   const [kepala, ...isi] = parseCsv(teks.replace(/^\uFEFF/, ""));
   const k = (n) => kepala.map((x) => x.trim().toLowerCase()).indexOf(n);
-  const ix = { no: k("no"), nama: k("nama"), harga: k("harga"), kategori: k("kategori"), foto: k("foto"), ig: k("ig"), tampil: k("tampil") };
+  const ix = { no: k("no"), nama: k("nama"), harga: k("harga"), kategori: k("kategori"), foto: k("foto"), ig: k("ig"),
+    fb: k("fb"), varian: k("varian"), terjual: k("terjual"), rating: k("rating"), ulasan: k("ulasan"), tampil: k("tampil") };
+  const ambil = (r, kunci) => (ix[kunci] >= 0 ? (r[ix[kunci]] || "").trim() : "");
   const hasil = [], lewat = [];
   isi.forEach((r, n) => {
     const nomor = parseInt(r[ix.no], 10), harga = Number(String(r[ix.harga] || "").replace(/[^\d]/g, ""));
@@ -354,8 +410,16 @@ function bacaProduk(teks) {
     if (!(nomor > 0) || !nama || !(harga > 0) || !KATEGORI.includes(kat) || kat === "Semua") { lewat.push(n + 2); return; }
     if (ix.tampil >= 0 && (r[ix.tampil] || "ya").trim().toLowerCase() === "tidak") return;
     const foto = (r[ix.foto] || "").trim();
+    const varian = ambil(r, "varian").split("|").map((s) => s.trim()).filter(Boolean).map((s) => {
+      const [nm, hg] = s.split("=");
+      const h = Number(String(hg || "").replace(/[^\d]/g, ""));
+      return { nama: nm.trim(), harga: h > 0 ? h : harga };
+    }).filter((a) => a.nama);
+    const angka = (s) => { const n = Number(String(s).replace(/[^\d]/g, "")); return n > 0 ? n : 0; };
+    const rt = Number(ambil(r, "rating").replace(",", "."));
     hasil.push({ id: String(nomor).padStart(2, "0"), no: nomor, name: nama, price: harga, category: kat,
-      image: foto ? "/catalog/" + foto : "", ig: ix.ig >= 0 ? (r[ix.ig] || "").trim() : "" });
+      image: foto ? "/catalog/" + foto : "", ig: ambil(r, "ig"), fb: ambil(r, "fb"), varian,
+      terjual: angka(ambil(r, "terjual")), rating: rt > 0 && rt <= 5 ? rt : 0, ulasan: angka(ambil(r, "ulasan")) });
   });
   if (lewat.length) console.warn("produk.csv: baris dilewati (data tidak lengkap atau salah):", lewat.join(", "));
   return hasil;
@@ -379,9 +443,12 @@ let slide = 0;
 let terkirim = null;
 let lines = baca("anekamedica-pesanan", []);
 let draft = Object.assign(
-  { name: "", address: "", kecamatan: "", city: "", pos: "", courier: TOKO.kurir[0], note: "", invoice: false, invoiceName: "" },
+  { name: "", address: "", kecamatan: "", city: "", pos: "", courier: TOKO.kurir[0], note: "", invoice: false, invoiceName: "", voucher: "" },
   baca("anekamedica-alamat", {})
 );
+
+let favorit = new Set(baca("anekamedica-favorit", []));
+let terkirimTeks = "";
 
 function baca(kunci, awal) {
   try { return JSON.parse(localStorage.getItem(kunci)) || awal; } catch (e) { return awal; }
@@ -390,6 +457,7 @@ function simpan() {
   try {
     localStorage.setItem("anekamedica-pesanan", JSON.stringify(lines));
     localStorage.setItem("anekamedica-alamat", JSON.stringify(draft));
+    localStorage.setItem("anekamedica-favorit", JSON.stringify([...favorit]));
   } catch (e) { /* penyimpanan browser mati: pesanan tetap jalan, hanya tidak diingat */ }
 }
 
@@ -445,7 +513,9 @@ function renderToko() {
       ${TOKO.alamat ? `<p class="kecil">${esc(TOKO.alamat)}</p>` : ""}
       ${TOKO.jamBalas ? `<p class="kecil">Jam balas: ${esc(TOKO.jamBalas)}</p>` : ""}
       ${TOKO.izinToko ? `<p class="kecil">Izin: ${esc(TOKO.izinToko)}</p>` : ""}
+      ${WA_OK ? `<p class="kecil">WhatsApp resmi: <strong>${esc(waTampil)}</strong></p>` : ""}
       ${igProfil ? `<p><a href="${esc(igProfil)}" target="_blank" rel="noopener">Instagram ${esc(TOKO.nama)}</a></p>` : ""}
+      ${fbProfil ? `<p><a href="${esc(fbProfil)}" target="_blank" rel="noopener">Facebook ${esc(TOKO.nama)}</a></p>` : ""}
     </div>
     <div>
       <strong>Kategori</strong>
@@ -526,7 +596,9 @@ kurangGerak.addEventListener("change", mulaiTimer);
 function renderMenu() {
   $("menu").innerHTML = KATEGORI.map((n) =>
     `<button type="button" data-kategori="${esc(n)}" class="${n === category ? "aktif" : ""}">${esc(n)}</button>`).join("") +
-    (igProfil ? `<a href="${esc(igProfil)}" target="_blank" rel="noopener">Instagram</a>` : "");
+    (favorit.size ? `<button type="button" data-kategori="Favorit" class="${category === "Favorit" ? "aktif" : ""}">♥ Favorit (${favorit.size})</button>` : "") +
+    (igProfil ? `<a href="${esc(igProfil)}" target="_blank" rel="noopener">Instagram</a>` : "") +
+    (fbProfil ? `<a href="${esc(fbProfil)}" target="_blank" rel="noopener">Facebook</a>` : "");
   $("kategori").innerHTML = KATEGORI.map((n) =>
     `<button type="button" class="${n === category ? "aktif" : ""}" data-kategori="${esc(n)}">${IKON_KAT[n] || ""}${esc(n)}<small>${jumlahKat(n)} barang</small></button>`).join("");
 }
@@ -543,20 +615,39 @@ const IKON_KAT = {
 const jumlahKat = (n) => products.filter((p) => n === "Semua" || p.category === n).length;
 const IKON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>`;
 
+const HATI = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.5 3.4 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>`;
+function tombolLove(p, kelas = "") {
+  const on = favorit.has(p.id);
+  return `<button type="button" class="tombol-love ${kelas} ${on ? "aktif" : ""}" data-love="${p.id}" aria-pressed="${on}" aria-label="Simpan ${esc(p.name)} ke favorit">${HATI}</button>`;
+}
+const fmtRating = (r) => r.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+function sosial(p) {
+  const bagian = [];
+  if (p.rating) bagian.push(`<span class="bintang">★ ${fmtRating(p.rating)}</span>${p.ulasan ? ` (${p.ulasan} ulasan)` : ""}`);
+  if (p.terjual) bagian.push(`Terjual ${p.terjual.toLocaleString("id-ID")}`);
+  return bagian.length ? `<p class="sosial">${bagian.join(" · ")}</p>` : "";
+}
+function hargaTampil(p) {
+  const hs = p.varian.map((a) => a.harga);
+  const min = Math.min(p.price, ...hs), max = Math.max(p.price, ...hs);
+  return hs.length && min !== max ? rupiah(min) + " – " + rupiah(max) : rupiah(p.price);
+}
+
 function kartu(p) {
   const foto = p.image
-    ? `<img src="${p.image}" alt="${esc(p.name)}" loading="lazy" decoding="async" width="540" height="540">`
+    ? `<button type="button" class="buka-detail" data-detail="${p.id}" aria-label="Lihat detail ${esc(p.name)}"><img src="${p.image}" alt="${esc(p.name)}" loading="lazy" decoding="async" width="540" height="540"></button>`
     : `<div class="tanpa-foto">${IKON}${WA_OK
         ? `<a href="${esc(waLink("Halo " + TOKO.nama + ", boleh minta foto " + p.name + "?"))}" target="_blank" rel="noopener">Minta foto</a>`
         : ""}</div>`;
   return `
     <article class="kartu">
-      <div class="gambar">${foto}</div>
+      <div class="gambar">${foto}${tombolLove(p, "di-foto")}</div>
       <div class="label">${esc(p.category)}</div>
       <div class="isi">
-        <h3>${esc(p.name)}</h3>
-        <p class="kode">Kode ${p.no}</p>
-        <p class="harga">${rupiah(p.price)}</p>
+        <h3><button type="button" class="nama-produk" data-detail="${p.id}">${esc(p.name)}</button></h3>
+        <p class="kode">Kode ${p.no}${p.varian.length ? ` · ${p.varian.length} varian` : ""}</p>
+        ${sosial(p)}
+        <p class="harga">${hargaTampil(p)}</p>
         ${linkIg(p) ? `<a class="tombol-ghost" style="margin-top:8px" href="${esc(linkIg(p))}" target="_blank" rel="noopener">Lihat video</a>` : ""}
         <button class="tambah" type="button" data-tambah="${p.id}">Tambah</button>
       </div>
@@ -593,9 +684,9 @@ function baris(p) {
   return `
     <div class="baris-barang">
       <div class="ik">${IKON_KAT[p.category] || ""}</div>
-      <div class="nm">${esc(p.name)}<br><span class="kode">Kode ${p.no}</span>${minta}</div>
-      <div class="hg">${rupiah(p.price)}</div>
-      <button type="button" data-tambah="${p.id}" aria-label="Tambah ${esc(p.name)}">Tambah</button>
+      <div class="nm"><button type="button" class="nama-produk" data-detail="${p.id}">${esc(p.name)}</button><br><span class="kode">Kode ${p.no}${p.varian.length ? ` · ${p.varian.length} varian` : ""}</span>${sosial(p)}${minta}</div>
+      <div class="hg">${hargaTampil(p)}</div>
+      <div class="aksi-baris">${tombolLove(p)}<button type="button" data-tambah="${p.id}" aria-label="Tambah ${esc(p.name)}">Tambah</button></div>
     </div>`;
 }
 
@@ -604,7 +695,7 @@ function renderEtalase() {
   /* angka 1-3 digit yang cocok dengan kode barang = cari berdasarkan kode */
   const kodeCocok = /^\d{1,3}$/.test(kata) && products.some((p) => String(p.no) === String(Number(kata)));
   const tampil = products.filter((p) =>
-    (category === "Semua" || p.category === category) &&
+    (category === "Semua" || (category === "Favorit" ? favorit.has(p.id) : p.category === category)) &&
     (!kata || (kodeCocok ? String(p.no) === String(Number(kata)) : p.name.toLowerCase().includes(kata))));
   $("sorotan").hidden = category !== "Semua" || !!kata;
   $("hitungan").textContent = tampil.length + " dari " + products.length + " barang.";
@@ -628,7 +719,7 @@ function renderEtalase() {
           </div>` : "";
         return `<h3 class="grup">${esc(g.nama)}</h3>${kartuHtml}${daftarHtml}`;
       }).join("")
-    : "<p>Tidak ada barang dengan kata itu.</p>";
+    : (category === "Favorit" ? "<p>Belum ada barang favorit. Tekan ikon hati pada barang untuk menyimpannya.</p>" : "<p>Tidak ada barang dengan kata itu.</p>");
   renderMenu();
 }
 
@@ -669,10 +760,15 @@ function renderTambahan() {
 }
 
 /* ---------- keranjang ---------- */
+const kunciBaris = (l) => l.id + "|" + (l.v || "");
+function hargaVarian(p, v) { const a = p.varian.find((x) => x.nama === v); return a ? a.harga : p.price; }
 function rinciKeranjang() {
   return lines.map((l) => {
     const barang = products.find((p) => p.id === l.id);
-    return barang ? { barang, qty: l.qty } : null;
+    if (!barang) return null;
+    const v = barang.varian.some((a) => a.nama === l.v) ? l.v : "";
+    if (barang.varian.length && !v) return null;
+    return { barang, qty: l.qty, v, harga: hargaVarian(barang, v), kunci: kunciBaris(l) };
   }).filter(Boolean);
 }
 function kekurangan() {
@@ -690,35 +786,40 @@ function kekurangan() {
 function renderKeranjang() {
   const rinci = rinciKeranjang();
   const jumlah = rinci.reduce((t, i) => t + i.qty, 0);
-  const subtotal = rinci.reduce((t, i) => t + i.barang.price * i.qty, 0);
+  const subtotal = rinci.reduce((t, i) => t + i.harga * i.qty, 0);
   $("jumlah").textContent = jumlah;
   $("subtotal").textContent = "Subtotal barang " + rupiah(subtotal) + ". Ongkir belum termasuk.";
   $("isi-keranjang").innerHTML = rinci.length ? rinci.map((i) => `
     <div class="item">
-      <p><strong>${esc(i.barang.name)}</strong><br>${rupiah(i.barang.price * i.qty)}</p>
+      <p><strong>${esc(i.barang.name)}</strong>${i.v ? `<br><span class="kecil">Varian: ${esc(i.v)}</span>` : ""}<br>${rupiah(i.harga * i.qty)}</p>
       <div class="baris">
-        <button type="button" data-qty="${i.barang.id}" data-ubah="-1" aria-label="Kurangi">−</button>
+        <button type="button" data-qty="${esc(i.kunci)}" data-ubah="-1" aria-label="Kurangi">−</button>
         <span>${i.qty}</span>
-        <button type="button" data-qty="${i.barang.id}" data-ubah="1" aria-label="Tambah">+</button>
+        <button type="button" data-qty="${esc(i.kunci)}" data-ubah="1" aria-label="Tambah">+</button>
       </div>
     </div>`).join("") : '<p class="kecil">Belum ada barang.</p>';
-  $("status-kirim").innerHTML = terkirim
-    ? `<div class="terkirim">Pesanan <strong>${terkirim}</strong> dibuka di WhatsApp. Kalau sudah terkirim, kosongkan pesanan ini.</div>` : "";
+  $("status-kirim").innerHTML = terkirim ? `
+    <div class="terkirim">
+      <p>Pesanan <strong>${terkirim}</strong> dibuka di WhatsApp.</p>
+      <p><strong>Setelah transfer:</strong> kirim foto bukti transfer di chat yang sama, sebutkan kode pesanan.</p>
+      <a class="merah" href="${esc(waLink("Halo " + TOKO.nama + ", ini bukti transfer untuk pesanan " + terkirim + ". (foto bukti transfer saya lampirkan)"))}" target="_blank" rel="noopener">Kirim bukti transfer</a>
+      <p class="kecil">Transfer hanya ke rekening yang dikirim dari WhatsApp resmi ${esc(waTampil)}. Barang diproses setelah penjual mencocokkan dana masuk di mutasi rekening, bukan dari screenshot saja.</p>
+    </div>` : "";
   const kurang = kekurangan();
   $("kirim").disabled = kurang.length > 0;
   $("petunjuk").textContent = !kurang.length ? "" :
     (WA_OK ? "Tombol kirim aktif setelah Anda: " + kurang.join(", ") + "." : kurang[0] + ".");
   $("kosongkan").hidden = !rinci.length;
 }
-function tambah(id) {
-  const ada = lines.find((l) => l.id === id);
-  if (ada) ada.qty += 1; else lines.push({ id, qty: 1 });
+function tambah(id, v = "", n = 1) {
+  const ada = lines.find((l) => l.id === id && (l.v || "") === v);
+  if (ada) ada.qty += n; else lines.push({ id, v, qty: n });
   terkirim = null;
   simpan();
   renderKeranjang();
 }
-function ubahQty(id, qty) {
-  lines = qty < 1 ? lines.filter((l) => l.id !== id) : lines.map((l) => (l.id === id ? { id, qty } : l));
+function ubahQty(kunci, qty) {
+  lines = qty < 1 ? lines.filter((l) => kunciBaris(l) !== kunci) : lines.map((l) => (kunciBaris(l) === kunci ? { ...l, qty } : l));
   terkirim = null;
   simpan();
   renderKeranjang();
@@ -740,8 +841,70 @@ function tutupLaci() {
   document.body.classList.remove("terkunci");
   if (pemicu && pemicu.focus) pemicu.focus();
 }
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") tutupLaci(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("detail").hidden) tutupDetail(); else tutupLaci(); } });
 $("laci").addEventListener("click", (e) => { if (e.target === $("laci")) tutupLaci(); });
+
+/* ---------- detail produk ---------- */
+let detailP = null, detailV = "", detailN = 1, pemicuDetail = null;
+function bukaDetail(id) {
+  const p = products.find((x) => x.id === id);
+  if (!p) return;
+  pemicuDetail = document.activeElement;
+  detailP = p; detailV = p.varian.length === 1 ? p.varian[0].nama : ""; detailN = 1;
+  isiDetail();
+  $("detail").hidden = false;
+  $("halaman").inert = true;
+  document.body.classList.add("terkunci");
+  $("tutup-detail").focus();
+}
+function tutupDetail() {
+  if ($("detail").hidden) return;
+  $("detail").hidden = true;
+  if ($("laci").hidden) { $("halaman").inert = false; document.body.classList.remove("terkunci"); }
+  if (pemicuDetail && pemicuDetail.focus && $("laci").hidden) pemicuDetail.focus();
+}
+$("detail").addEventListener("click", (e) => { if (e.target === $("detail")) tutupDetail(); });
+function isiDetail() {
+  const p = detailP;
+  if (!p) return;
+  const perluVarian = p.varian.length && !detailV;
+  const foto = p.image
+    ? `<img src="${p.image}" alt="${esc(p.name)}">`
+    : `<div class="tanpa-foto besar">${IKON_KAT[p.category] || IKON}<span>Foto menyusul</span>${WA_OK
+        ? `<a href="${esc(waLink("Halo " + TOKO.nama + ", boleh minta foto " + p.name + "?"))}" target="_blank" rel="noopener">Minta foto</a>` : ""}</div>`;
+  const video = [linkIg(p) ? `<a class="tombol-ghost" href="${esc(linkIg(p))}" target="_blank" rel="noopener">Video di Instagram</a>` : "",
+    linkFb(p) ? `<a class="tombol-ghost" href="${esc(linkFb(p))}" target="_blank" rel="noopener">Video di Facebook</a>` : ""].join("");
+  $("isi-detail").innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-foto">${foto}</div>
+      <div class="detail-info">
+        <div class="kecil">${esc(p.category)} · Kode ${p.no}</div>
+        <h2 id="judul-detail">${esc(p.name)}</h2>
+        ${sosial(p)}
+        <p class="harga">${perluVarian ? hargaTampil(p) : rupiah(hargaVarian(p, detailV))}</p>
+        ${p.varian.length ? `<div class="pilih-varian" role="group" aria-label="Pilih varian">
+          <div class="kecil">Pilih varian</div>
+          <div class="daftar-varian">${p.varian.map((a) => `<button type="button" class="varian ${a.nama === detailV ? "aktif" : ""}" data-varian="${esc(a.nama)}" aria-pressed="${a.nama === detailV}">${esc(a.nama)}</button>`).join("")}</div>
+        </div>` : ""}
+        <div class="baris jumlah-detail"><span class="kecil">Jumlah</span>
+          <button type="button" data-detail-n="-1" aria-label="Kurangi jumlah">−</button><span>${detailN}</span><button type="button" data-detail-n="1" aria-label="Tambah jumlah">+</button>
+        </div>
+        <div class="aksi-detail">
+          <button class="merah" type="button" id="detail-tambah" ${perluVarian ? "disabled" : ""}>Masukkan pesanan</button>
+          ${tombolLove(p)}
+        </div>
+        ${perluVarian ? `<p class="petunjuk">Pilih varian dulu.</p>` : ""}
+        ${video ? `<div class="video-link"><div class="kecil">Lihat video barang ini</div>${video}</div>` : ""}
+      </div>
+    </div>`;
+}
+function toggleLove(id) {
+  if (favorit.has(id)) favorit.delete(id); else favorit.add(id);
+  simpan();
+  const on = favorit.has(id);
+  document.querySelectorAll(`[data-love="${id}"]`).forEach((b) => { b.classList.toggle("aktif", on); b.setAttribute("aria-pressed", on); });
+  if (category === "Favorit") renderEtalase(); else renderMenu();
+}
 
 /* ---------- kirim ke WhatsApp ---------- */
 function kodePesanan() {
@@ -753,13 +916,13 @@ function kodePesanan() {
 function kirimWhatsApp() {
   if (kekurangan().length) return;
   const rinci = rinciKeranjang();
-  const subtotal = rinci.reduce((t, i) => t + i.barang.price * i.qty, 0);
+  const subtotal = rinci.reduce((t, i) => t + i.harga * i.qty, 0);
   const kode = kodePesanan();
   const teks = [
     "Halo " + TOKO.nama + ", saya mau pesan.",
     "Kode pesanan: " + kode,
     "",
-    ...rinci.map((i, n) => (n + 1) + ". [" + i.barang.no + "] " + i.barang.name + " x" + i.qty + " — " + rupiah(i.barang.price * i.qty)),
+    ...rinci.map((i, n) => (n + 1) + ". [" + i.barang.no + "] " + i.barang.name + (i.v ? " (" + i.v + ")" : "") + " x" + i.qty + " — " + rupiah(i.harga * i.qty)),
     "",
     "Subtotal barang: " + rupiah(subtotal),
     "Ekspedisi: " + draft.courier,
@@ -767,19 +930,32 @@ function kirimWhatsApp() {
     "Alamat: " + draft.address.trim() + ", Kec. " + draft.kecamatan.trim() + ", " + draft.city.trim() + " " + draft.pos.trim(),
     TOKO.layaniInvoice && draft.invoice ? "Invoice: ya, atas nama " + draft.invoiceName.trim() : null,
     draft.note.trim() ? "Catatan: " + draft.note.trim() : null,
+    draft.voucher.trim() ? "Kode voucher: " + draft.voucher.trim().toUpperCase() + " (mohon dicek)" : null,
     "",
-    "Mohon info ongkir dan nomor rekening. Setelah transfer, saya kabari di chat ini."
+    "Mohon info ongkir dan nomor rekening. Setelah transfer, saya kirim foto bukti transfer di chat ini."
   ].filter((baris) => baris !== null).join("\n");
   window.open(waLink(teks), "_blank", "noopener");
   terkirim = kode;
   renderKeranjang();
+  document.querySelector(".isi-laci").scrollTop = 0;
 }
 
 /* ---------- event ---------- */
 document.body.addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t) return;
-  if (t.dataset.tambah) tambah(t.dataset.tambah);
+  if (t.dataset.tambah) {
+    const p = products.find((x) => x.id === t.dataset.tambah);
+    if (p && p.varian.length) bukaDetail(p.id); else tambah(t.dataset.tambah);
+  }
+  else if (t.dataset.detail) bukaDetail(t.dataset.detail);
+  else if (t.dataset.love) toggleLove(t.dataset.love);
+  else if (t.dataset.varian !== undefined && t.closest("#detail")) { detailV = t.dataset.varian; isiDetail(); }
+  else if (t.dataset.detailN) { detailN = Math.max(1, Math.min(99, detailN + Number(t.dataset.detailN))); isiDetail(); }
+  else if (t.id === "detail-tambah") {
+    if (detailP && !(detailP.varian.length && !detailV)) { tambah(detailP.id, detailV, detailN); tutupDetail(); bukaLaci(); }
+  }
+  else if (t.id === "tutup-detail") tutupDetail();
   else if (t.dataset.ke) $(t.dataset.ke).scrollIntoView({ behavior: kurangGerak.matches ? "auto" : "smooth", block: "start" });
   else if (t.dataset.cari) { window.scrollTo({ top: 0, behavior: "auto" }); $("cari").focus(); }
   else if (t.dataset.kategori) {
@@ -788,8 +964,8 @@ document.body.addEventListener("click", (e) => {
     $("etalase").scrollIntoView({ behavior: kurangGerak.matches ? "auto" : "smooth" });
   } else if (t.dataset.slide) { slide = Number(t.dataset.slide); renderBanner(); }
   else if (t.dataset.qty) {
-    const baris = lines.find((l) => l.id === t.dataset.qty);
-    if (baris) ubahQty(baris.id, baris.qty + Number(t.dataset.ubah));
+    const baris = lines.find((l) => kunciBaris(l) === t.dataset.qty);
+    if (baris) ubahQty(t.dataset.qty, baris.qty + Number(t.dataset.ubah));
   } else if (t.id === "buka") bukaLaci();
   else if (t.id === "tutup") tutupLaci();
   else if (t.id === "kirim") kirimWhatsApp();
@@ -799,7 +975,7 @@ document.body.addEventListener("click", (e) => {
   }
 });
 
-const BIDANG = { nama: "name", alamat: "address", kecamatan: "kecamatan", kota: "city", pos: "pos", kurir: "courier", catatan: "note", "nama-invoice": "invoiceName" };
+const BIDANG = { nama: "name", alamat: "address", kecamatan: "kecamatan", kota: "city", pos: "pos", kurir: "courier", catatan: "note", "nama-invoice": "invoiceName", voucher: "voucher" };
 Object.keys(BIDANG).forEach((id) => {
   const el = $(id);
   if (id === "kurir" && !TOKO.kurir.includes(draft.courier)) draft.courier = TOKO.kurir[0];
