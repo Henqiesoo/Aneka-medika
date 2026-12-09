@@ -17,6 +17,12 @@ TOKO.voucher = Object.assign({}, DEF.voucher, TOKO.voucher || {});
 TOKO.qris = Object.assign({}, DEF.qris, TOKO.qris || {});
 TOKO.kebijakan = Object.assign({}, DEF.kebijakan, TOKO.kebijakan || {});
 TOKO.chat = Object.assign({}, DEF.chat, TOKO.chat || {});
+/* endpoint "auto": Vercel memakai /api/chat (Node), hosting PHP (Hostinger) memakai /api/chat.php,
+   Netlify belum punya server chat sehingga tombol chat disembunyikan */
+if (TOKO.chat.endpoint === "auto") {
+  const host = location.hostname;
+  TOKO.chat.endpoint = /\.vercel\.app$/.test(host) ? "/api/chat" : /\.netlify\.app$/.test(host) || host === "localhost" || host === "127.0.0.1" ? "" : "/api/chat.php";
+}
 
 const WA_OK = /^62[1-9]\d{7,12}$/.test(TOKO.wa);
 const KATEGORI = ["Semua", "Stetoskop", "Alat ukur", "Lab & reagen", "Alat bantu", "P3K & luka", "Lainnya"];

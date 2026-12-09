@@ -85,9 +85,9 @@ window.TOKO = {
   layaniInvoice: false,          // true = tampilkan opsi "Perlu invoice"
 
   /* ---------- Chat asisten AI ----------
-     endpoint kosong = tombol chat AI tidak tampil. Server chat (api/chat.php) hanya jalan di
-     hosting PHP (Hostinger). API key ada di server, BUKAN di sini. Lihat PANDUAN_HOSTINGER.md */
+     Server chat: api/chat.js (Vercel, key di Environment Variable GEMINI_API_KEY) atau
+     api/chat.php (Hostinger, key di secrets/config.php). API key TIDAK PERNAH ditulis di sini. */
   chat: {
-    endpoint: ""                 // contoh: "/api/chat.php"
+    endpoint: "auto"             // "auto" = pilih otomatis (Vercel: /api/chat, Hostinger: /api/chat.php). "" = matikan chat
   }
 };
