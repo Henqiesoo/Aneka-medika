@@ -49,7 +49,14 @@ function salahFoto(img) {
   const penuh = img.dataset.penuh;
   if (penuh && img.getAttribute("src") !== penuh) { img.src = penuh; return; }
   img.removeAttribute("onerror");
+  if (img.dataset.seni && typeof senirupa === "function") {
+    /* foto tidak bisa dimuat: pakai ilustrasi rancangan sebagai pengganti */
+    img.insertAdjacentHTML("afterend", senirupa(img.dataset.seni) + '<span class="menyusul">Foto menyusul</span>');
+    img.remove();
+    return;
+  }
   img.style.visibility = "hidden";
+  if (img.dataset.induk && img.parentElement) img.parentElement.style.display = "none";
 }
 window.salahFoto = salahFoto;
 const imgTag = (f, alt, opsi = {}) => {
@@ -58,7 +65,7 @@ const imgTag = (f, alt, opsi = {}) => {
   const luar = f.startsWith("s:");
   return `<img src="${esc(kecil)}" data-penuh="${esc(penuh)}" onerror="salahFoto(this)" alt="${esc(alt)}"` +
     `${luar ? ' referrerpolicy="no-referrer"' : ""} decoding="async"${opsi.cepat ? "" : ' loading="lazy"'}` +
-    ` width="${opsi.w || 540}" height="${opsi.h || 540}">`;
+    ` width="${opsi.w || 540}" height="${opsi.h || 540}"${opsi.induk ? ' data-induk="1"' : ""}${opsi.seni ? ` data-seni="${esc(opsi.seni)}"` : ""}>`;
 };
 
 /* ---------- state ---------- */
@@ -166,6 +173,25 @@ const IKON_KAT = {
 };
 const IKON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>`;
 const HATI = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.5 3.4 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>`;
+
+/* ---------- ilustrasi rancangan sendiri (dipakai bila foto belum ada atau gagal dimuat) ---------- */
+const SENI = {
+  "Stetoskop": '<path d="M82 52v42a38 38 0 0 0 76 0V52" fill="none" stroke="#163e7a" stroke-width="8" stroke-linecap="round"/><path d="M120 132v22" stroke="#163e7a" stroke-width="8" stroke-linecap="round"/><circle cx="82" cy="46" r="9" fill="#d0121a"/><circle cx="158" cy="46" r="9" fill="#d0121a"/><circle cx="120" cy="176" r="26" fill="#163e7a"/><circle cx="120" cy="176" r="15" fill="#fff"/><circle cx="120" cy="176" r="6" fill="#d0121a"/>',
+  "Alat ukur": '<circle cx="120" cy="100" r="58" fill="#fff" stroke="#163e7a" stroke-width="8"/><path d="M80 128a50 50 0 0 1 80 0" fill="none" stroke="#e4e6ea" stroke-width="10" stroke-linecap="round"/><path d="M80 128a50 50 0 0 1 22-38" fill="none" stroke="#2e9d57" stroke-width="10" stroke-linecap="round"/><path d="M102 90a50 50 0 0 1 36 0" fill="none" stroke="#f0b429" stroke-width="10" stroke-linecap="round"/><path d="M138 90a50 50 0 0 1 22 38" fill="none" stroke="#d0121a" stroke-width="10" stroke-linecap="round"/><path d="M120 108l20-30" stroke="#163e7a" stroke-width="6" stroke-linecap="round"/><circle cx="120" cy="108" r="8" fill="#163e7a"/><path d="M120 158c0 22-30 18-30 40" fill="none" stroke="#163e7a" stroke-width="6" stroke-linecap="round"/><ellipse cx="90" cy="206" rx="14" ry="18" fill="#d0121a"/>',
+  "Lab & reagen": '<path d="M104 40h32v46l40 76a12 12 0 0 1-11 18H75a12 12 0 0 1-11-18l40-76z" fill="#fff" stroke="#163e7a" stroke-width="8" stroke-linejoin="round"/><path d="M88 138h64l24 46a6 6 0 0 1-6 9H70a6 6 0 0 1-6-9z" fill="#d0121a" opacity=".85"/><circle cx="112" cy="158" r="5" fill="#fff"/><circle cx="132" cy="172" r="4" fill="#fff"/><circle cx="120" cy="14" r="0"/><rect x="96" y="34" width="48" height="10" rx="5" fill="#163e7a"/><path d="M196 96v70a10 10 0 0 0 20 0V96z" fill="#fff" stroke="#163e7a" stroke-width="6"/><path d="M196 130h20v36a10 10 0 0 1-20 0z" fill="#2e9d57"/>',
+  "Alat bantu": '<path d="M96 70a30 30 0 1 1 60 0" fill="none" stroke="#163e7a" stroke-width="10" stroke-linecap="round"/><path d="M96 70v118" stroke="#163e7a" stroke-width="10" stroke-linecap="round"/><rect x="86" y="188" width="20" height="14" rx="6" fill="#d0121a"/><path d="M170 96v92" stroke="#d0121a" stroke-width="10" stroke-linecap="round"/><path d="M158 96h24" stroke="#d0121a" stroke-width="10" stroke-linecap="round"/><rect x="160" y="188" width="20" height="14" rx="6" fill="#163e7a"/>',
+  "P3K & luka": '<rect x="50" y="86" width="140" height="104" rx="14" fill="#d0121a"/><path d="M96 86V70a10 10 0 0 1 10-10h28a10 10 0 0 1 10 10v16" fill="none" stroke="#163e7a" stroke-width="8"/><rect x="108" y="108" width="24" height="60" rx="4" fill="#fff"/><rect x="90" y="126" width="60" height="24" rx="4" fill="#fff"/><g transform="rotate(-24 190 70)"><rect x="150" y="56" width="84" height="28" rx="8" fill="#f4d6b0" stroke="#d9b48a" stroke-width="3"/><rect x="178" y="56" width="28" height="28" fill="#fff" opacity=".7"/></g>',
+  "Lainnya": '<path d="M120 52l66 34v68l-66 34-66-34V86z" fill="#fff" stroke="#163e7a" stroke-width="8" stroke-linejoin="round"/><path d="M54 86l66 34 66-34M120 120v68" fill="none" stroke="#163e7a" stroke-width="8" stroke-linejoin="round"/><rect x="104" y="30" width="32" height="12" rx="6" fill="#d0121a"/>',
+  "Favorit": '<path d="M120 196s-72-44-72-98c0-30 22-46 44-46 14 0 24 8 28 18 4-10 14-18 28-18 22 0 44 16 44 46 0 54-72 98-72 98z" fill="#d0121a" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M84 88c4-10 14-14 22-12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/><circle cx="190" cy="56" r="5" fill="#f0b429"/><circle cx="52" cy="60" r="4" fill="#f0b429"/><circle cx="196" cy="150" r="3" fill="#163e7a"/>'
+};
+function senirupa(kat, polos) {
+  const id = "sg" + String(kat).replace(/[^a-z]/gi, "").toLowerCase();
+  return `<svg class="seni" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef4fc"/><stop offset="1" stop-color="#c9dcf3"/></linearGradient></defs>
+    <rect width="240" height="240" fill="url(#${id})"/>
+    <circle cx="206" cy="34" r="46" fill="#fff" opacity=".55"/><circle cx="26" cy="214" r="56" fill="#fff" opacity=".4"/>
+    <g>${SENI[kat] || SENI["Lainnya"]}</g></svg>`;
+}
 const jumlahKat = (n) => products.filter((p) => n === "Semua" || p.category === n).length;
 
 /* ---------- bagian statis yang bergantung pada TOKO ---------- */
@@ -325,11 +351,34 @@ function tombolLove(p, kelas = "") {
   return `<button type="button" class="tombol-love ${kelas} ${on ? "aktif" : ""}" data-love="${p.id}" aria-pressed="${on}" aria-label="Simpan ${esc(p.name)} ke favorit">${HATI}</button>`;
 }
 
+
+/* ---------- panel kategori: kolase foto barang terlaris di atas ilustrasi rancangan ---------- */
+function panelHtml(kat, judul, isi, jumlahTeks, kelas, tombol) {
+  const foto = isi.filter((p) => p.fotos.length).slice(0, 3);
+  return `<div class="sorot-panel ${kelas}">
+      ${senirupa(kat)}
+      ${foto.length ? `<div class="kolase" aria-hidden="true">${foto.map((p) => `<div class="kfoto">${imgTag(p.fotos[0], "", { induk: true, w: 200, h: 200 })}</div>`).join("")}</div>` : ""}
+      <div class="sorot-isi">
+        <h2>${esc(judul)}</h2>
+        <p>${esc(jumlahTeks)}</p>
+        ${tombol}
+      </div>
+    </div>`;
+}
+function renderFavorit() {
+  const el = $("sorotan");
+  const ada = products.filter((p) => favorit.has(p.id));
+  if (!ada.length) { el.innerHTML = ""; return; }
+  el.innerHTML = `<section class="sorot" aria-label="Favorit Anda">
+    ${panelHtml("Favorit", "Favorit Anda", ada, ada.length + " barang yang Anda simpan", "favorit", `<button type="button" data-kategori="Favorit">Lihat semua favorit</button>`)}
+    <div class="grid">${ada.slice(0, 4).map(kartu).join("")}</div>
+  </section>`;
+}
+
 function kartu(p) {
   const foto = p.fotos.length
-    ? `<button type="button" class="buka-detail" data-detail="${p.id}" aria-label="Lihat detail ${esc(p.name)}">${imgTag(p.fotos[0], p.name)}</button>`
-    : `<div class="tanpa-foto">${IKON_KAT[p.category] || IKON}${WA_OK
-        ? `<a href="${esc(waLink("Halo " + TOKO.nama + ", boleh minta foto " + p.name + " (kode " + p.no + ")?"))}" target="_blank" rel="noopener">Minta foto</a>` : ""}</div>`;
+    ? `<button type="button" class="buka-detail" data-detail="${p.id}" aria-label="Lihat detail ${esc(p.name)}">${imgTag(p.fotos[0], p.name, { seni: p.category })}</button>`
+    : `<button type="button" class="buka-detail tanpa-foto-seni" data-detail="${p.id}" aria-label="Lihat detail ${esc(p.name)}">${senirupa(p.category)}<span class="menyusul">Foto menyusul</span></button>`;
   const tombol = p.habis
     ? `<button class="tambah" type="button" disabled>Stok habis</button>`
     : `<button class="tambah" type="button" ${p.varian.length ? `data-detail="${p.id}"` : `data-tambah="${p.id}"`}>${p.varian.length ? "Pilih varian" : "Tambah"}</button>`;
@@ -388,17 +437,22 @@ function renderEtalase() {
     html = `<div class="grid">${ada.map(kartu).join("")}</div>` +
       (urutan.length > ada.length ? `<div class="lebih"><button type="button" class="tombol-ghost" data-lebih="datar">Tampilkan ${Math.min(24, urutan.length - ada.length)} lagi (sisa ${urutan.length - ada.length})</button></div>` : "");
   } else {
-    html = KATEGORI.filter((n) => n !== "Semua").map((n) => {
+    html = KATEGORI.filter((n) => n !== "Semua").map((n, idx) => {
       const isi = urutkan(tampil.filter((p) => p.category === n), "terlaris");
       if (!isi.length) return "";
       const terbuka = grupTerbuka.has(n);
-      const ada = terbuka ? isi : isi.slice(0, 8);
-      return `<h3 class="grup">${esc(n)} <span class="kecil">(${isi.length})</span></h3>
-        <div class="grid">${ada.map(kartu).join("")}</div>
+      const atas = isi.slice(0, 4);
+      const bawah = terbuka ? isi.slice(4) : isi.slice(4, 8);
+      return `<section class="sorot" aria-label="${esc(n)}">
+          ${panelHtml(n, n, isi, isi.length + " barang di etalase", idx % 2 ? "kedua" : "", `<button type="button" data-kategori="${esc(n)}">Lihat semua</button>`)}
+          <div class="grid">${atas.map(kartu).join("")}</div>
+        </section>
+        ${bawah.length ? `<div class="grid grid-lanjut">${bawah.map(kartu).join("")}</div>` : ""}
         ${isi.length > 8 ? `<div class="lebih"><button type="button" class="tombol-ghost" data-grup="${esc(n)}">${terbuka ? "Tampilkan lebih sedikit" : "Lihat semua " + isi.length + " barang " + esc(n.toLowerCase())}</button></div>` : ""}`;
     }).join("");
   }
   $("daftar").innerHTML = html;
+  if (aktifFilter) $("sorotan").innerHTML = ""; else renderFavorit();
   renderMenu();
 }
 
@@ -407,21 +461,7 @@ const IKLAN = [];
 const BERITA = [];
 function renderTambahan() {
   $("iklan").hidden = !IKLAN.length;
-  /* kategori dengan minimal 4 barang berfoto mendapat panel besar + 4 barang terlaris */
-  $("sorotan").innerHTML = ["Stetoskop", "Lab & reagen", "Alat bantu", "Alat ukur"]
-    .map((n) => ({ n, items: urutkan(products.filter((p) => p.category === n && p.fotos.length && !p.habis), "terlaris").slice(0, 4) }))
-    .filter((g) => g.items.length === 4)
-    .slice(0, 3)
-    .map((g, i) => `
-      <section class="sorot" aria-label="${esc(g.n)}">
-        <div class="sorot-panel ${i % 2 ? "kedua" : ""}">
-          ${IKON_KAT[g.n] || ""}
-          <h2>${esc(g.n)}</h2>
-          <p>${jumlahKat(g.n)} barang di etalase</p>
-          <button type="button" data-kategori="${esc(g.n)}">Lihat semua</button>
-        </div>
-        <div class="grid">${g.items.map(kartu).join("")}</div>
-      </section>`).join("");
+  /* panel kategori sekarang dibuat di renderEtalase() agar semua kategori dan favorit tampil */
   $("berita").hidden = !BERITA.length;
 }
 
@@ -618,7 +658,7 @@ function isiDetail() {
   const gambar = detailFotoManual ? detailGambar : ((av && av.foto) || detailGambar);
   const foto = gambar
     ? imgTag(gambar, p.name + (av ? " " + av.nama : ""), { cepat: true, kecil: false, w: 720, h: 720 })
-    : `<div class="tanpa-foto besar">${IKON_KAT[p.category] || IKON}<span>Foto menyusul</span>${WA_OK
+    : `<div class="tanpa-foto besar">${senirupa(p.category)}<span class="menyusul">Foto menyusul</span>${WA_OK
         ? `<a href="${esc(waLink("Halo " + TOKO.nama + ", boleh minta foto " + p.name + " (kode " + p.no + ")?"))}" target="_blank" rel="noopener">Minta foto</a>` : ""}</div>`;
   const thumbs = p.fotos.length > 1
     ? `<div class="thumbs">${p.fotos.slice(0, 8).map((f, i) => `<button type="button" class="thumb ${f === gambar ? "aktif" : ""}" data-foto="${i}" aria-label="Foto ${i + 1}">${imgTag(f, "", { w: 64, h: 64 })}</button>`).join("")}</div>` : "";
@@ -680,7 +720,8 @@ function toggleLove(id) {
   simpan();
   const on = favorit.has(id);
   document.querySelectorAll(`[data-love="${id}"]`).forEach((b) => { b.classList.toggle("aktif", on); b.setAttribute("aria-pressed", on); });
-  if (category === "Favorit") renderEtalase(); else renderMenu();
+  if (category === "Favorit") renderEtalase();
+  else { renderMenu(); if (!$("sorotan").hidden) renderFavorit(); }
 }
 
 /* ---------- kirim ke WhatsApp ---------- */
