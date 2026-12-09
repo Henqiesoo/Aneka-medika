@@ -798,6 +798,21 @@ async function kirimChat(teks) {
     if (!r.ok || !d.jawaban) throw new Error(d.error || "gagal");
     tunggu.textContent = d.jawaban;
     chatRiwayat.push({ peran: "model", teks: d.jawaban });
+    /* "Kode 123" di jawaban AI menjadi tombol yang membuka barangnya */
+    const kode = [...new Set([...d.jawaban.matchAll(/kode\s*(\d{1,4})/gi)].map((m) => m[1]))].filter((k) => cariProduk(k)).slice(0, 4);
+    if (kode.length) {
+      const wadah = document.createElement("div");
+      wadah.className = "chat-chip";
+      kode.forEach((k) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.detail = k;
+        b.textContent = "Lihat Kode " + k + ": " + cariProduk(k).name.slice(0, 28);
+        wadah.appendChild(b);
+      });
+      $("chat-isi").appendChild(wadah);
+      $("chat-isi").scrollTop = $("chat-isi").scrollHeight;
+    }
   } catch (e) {
     tunggu.textContent = "Maaf, asisten sedang tidak bisa menjawab." + (WA_OK ? " Silakan lanjut lewat WhatsApp penjual." : "");
   }

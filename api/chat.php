@@ -55,22 +55,10 @@ foreach (array_slice((array)($in['riwayat'] ?? []), -8) as $r) {
     if ($teks !== '') $riwayat[] = ['peran' => $peran, 'teks' => $teks];
 }
 
-// 4) Katalog ringkas dari data/produk.json
-$katalog = '';
-$dataFile = __DIR__ . '/../data/produk.json';
-if (is_file($dataFile)) {
-    $d = json_decode((string)file_get_contents($dataFile), true);
-    foreach (($d['produk'] ?? []) as $p) {
-        $harga = 'Rp' . number_format((int)$p['harga'], 0, ',', '.') . (!empty($p['hargaMaks']) ? '-Rp' . number_format((int)$p['hargaMaks'], 0, ',', '.') : '');
-        $varian = '';
-        if (!empty($p['varian'])) {
-            $nama = array_map(fn($v) => $v['nama'] . (!empty($v['habis']) ? '(habis)' : ''), array_slice($p['varian'], 0, 12));
-            $varian = ' | varian: ' . implode(', ', $nama);
-        }
-        $katalog .= '[' . $p['kode'] . '] ' . $p['nama'] . ' | ' . $p['kategori'] . ' | ' . $harga . ($p['habis'] ? ' | HABIS' : '') . $varian . "\n";
-    }
-}
-$sistem = (string)@file_get_contents(__DIR__ . '/prompt_sistem.txt') . "\n\nKATALOG (kode | nama | kategori | harga):\n" . $katalog;
+// 4) Konteks katalog: semua barang (ringkas) + detail barang yang cocok dengan pertanyaan
+require __DIR__ . '/katalog.php';
+$cari = $pesan . ' ' . implode(' ', array_map(fn($r) => $r['teks'], array_filter($riwayat, fn($r) => $r['peran'] === 'user')));
+$sistem = (string)@file_get_contents(__DIR__ . '/prompt_sistem.txt') . "\n\n" . bangunKonteks(__DIR__ . '/../data/produk.json', $cari);
 
 // 5) Panggil penyedia AI
 function panggil(string $url, array $header, array $badan): ?array {
