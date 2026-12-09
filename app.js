@@ -443,7 +443,8 @@ function renderEtalase() {
       const terbuka = grupTerbuka.has(n);
       const atas = isi.slice(0, 4);
       const bawah = terbuka ? isi.slice(4) : isi.slice(4, 8);
-      return `<section class="sorot" aria-label="${esc(n)}">
+      /* panel bergantian kiri dan kanan (zig-zag) agar halaman tidak monoton */
+      return `<section class="sorot ${idx % 2 ? "kanan" : ""}" aria-label="${esc(n)}">
           ${panelHtml(n, n, isi, isi.length + " barang di etalase", idx % 2 ? "kedua" : "", `<button type="button" data-kategori="${esc(n)}">Lihat semua</button>`)}
           <div class="grid">${atas.map(kartu).join("")}</div>
         </section>
