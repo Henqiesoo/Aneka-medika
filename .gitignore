@@ -1,0 +1,6 @@
+# rahasia: JANGAN pernah di-commit
+secrets/config.php
+secrets/*.key
+.env
+*.env
+storage/

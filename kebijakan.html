@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebijakan · Aneka Medica</title>
+<meta name="robots" content="noindex, nofollow"><!-- STAGING: hapus baris ini saat situs resmi tayang -->
+<link rel="icon" href="/logo.jpg">
+<style>
+  :root { --bg: #f2f3f5; --ink: #1c1c1c; --muted: #5e6770; --line: #e4e6ea; --primary: #d0121a; --brand: #163e7a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55; }
+  header { background: white; border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+  header img { width: 44px; height: 44px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: white; }
+  header a { color: var(--brand); font-weight: 800; text-decoration: none; }
+  .balik { margin-left: auto; font-weight: 700; color: var(--primary); }
+  main { padding: 24px 0 48px; }
+  section { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; scroll-margin-top: 16px; }
+  h1 { font-size: 24px; margin: 0 0 12px; }
+  h2 { font-size: 18px; margin: 0 0 8px; color: var(--brand); }
+  p, li { font-size: 15px; } p { margin: 6px 0; } ul, ol { margin: 6px 0; padding-left: 20px; }
+  .kecil { color: var(--muted); font-size: 13px; }
+  a { color: var(--brand); }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="/logo.jpg" alt="Logo Aneka Medica" width="44" height="44"><a href="/" id="nama-toko">Aneka Medica</a><a class="balik" href="/">← Kembali ke etalase</a></div></header>
+<main class="wrap">
+  <h1>Kebijakan toko</h1>
+
+  <section id="bayar">
+    <h2>Cara bayar aman</h2>
+    <ul>
+      <li>Transfer <strong>hanya</strong> ke rekening atau QRIS atas nama toko yang tertera di situs ini atau yang dikirim dari nomor WhatsApp resmi toko <span id="wa-resmi"></span>.</li>
+      <li>Toko tidak pernah meminta kode OTP, PIN, kata sandi, atau data kartu.</li>
+      <li>Abaikan akun atau nomor lain yang mengaku sebagai toko dan meminta transfer.</li>
+      <li>Setelah transfer, kirim foto bukti transfer di chat WhatsApp yang sama dan sebutkan kode pesanan (AM-…).</li>
+      <li>Barang diproses setelah penjual mencocokkan dana masuk di mutasi rekening. Screenshot saja tidak cukup sebagai bukti.</li>
+    </ul>
+  </section>
+
+  <section id="kirim">
+    <h2>Pengiriman</h2>
+    <p>Barang dikirim dari <span id="kota">Jakarta Utara</span> dengan kurir: <span id="kurir"></span>. Ongkir dihitung setelah alamat lengkap diterima dan dikonfirmasi penjual lewat WhatsApp sebelum Anda transfer.</p>
+  </section>
+
+  <section id="retur">
+    <h2>Retur dan garansi</h2>
+    <p id="retur-isi"></p>
+    <p id="garansi-isi"></p>
+  </section>
+
+  <section id="privasi">
+    <h2>Kebijakan privasi</h2>
+    <ul>
+      <li><strong>Data yang Anda isi</strong> (nama, nomor HP, alamat, catatan) disimpan di peramban Anda sendiri agar tidak perlu mengetik ulang, dan dikirim ke penjual lewat WhatsApp hanya saat Anda menekan tombol kirim pesanan. Situs ini tidak menyimpannya di server.</li>
+      <li><strong>Keranjang dan favorit</strong> tersimpan di peramban Anda. Hapus lewat tombol "Kosongkan pesanan" atau dengan menghapus data situs di pengaturan peramban.</li>
+      <li><strong>Data pesanan di WhatsApp</strong> berada pada percakapan Anda dengan penjual. Untuk meminta data pesanan dihapus, hubungi penjual lewat WhatsApp.</li>
+      <li id="chat-ai-privasi" hidden><strong>Chat asisten AI:</strong> pesan yang Anda tulis dikirim ke penyedia layanan AI untuk dibuatkan jawaban. Jangan menulis data pribadi atau keluhan medis di chat.</li>
+      <li><strong>Foto produk, jumlah terjual, rating, dan ulasan</strong> berasal dari toko Shopee Aneka Medica dan diberi keterangan sumbernya.</li>
+    </ul>
+    <p class="kecil">Halaman ini menjelaskan cara kerja situs saat ini dan perlu ditinjau owner sebelum tayang resmi.</p>
+  </section>
+</main>
+<script src="/config.js"></script>
+<script>
+  (function () {
+    var T = window.TOKO || {};
+    var $ = function (id) { return document.getElementById(id); };
+    $("nama-toko").textContent = T.nama || "Aneka Medica";
+    document.title = "Kebijakan · " + (T.nama || "Aneka Medica");
+    if (T.kota) $("kota").textContent = T.kota;
+    $("kurir").textContent = (T.kurir || []).join(", ") || "J&T, JNE, SiCepat, TIKI, POS";
+    if (/^62[1-9]\d{7,12}$/.test(T.wa || "")) $("wa-resmi").textContent = "(" + ("0" + T.wa.slice(2)).replace(/^(\d{4})(\d{4})(\d+)$/, "$1-$2-$3") + ")";
+    var k = T.kebijakan || {};
+    $("retur-isi").textContent = k.retur || "Ketentuan retur dan penukaran dikonfirmasi penjual sebelum Anda memesan. Hubungi penjual lewat WhatsApp untuk pertanyaan khusus barang.";
+    $("garansi-isi").textContent = k.garansi || "Garansi mengikuti ketentuan masing-masing barang dan dikonfirmasi penjual.";
+    if (T.chat && T.chat.endpoint) $("chat-ai-privasi").hidden = false;
+  })();
+</script>
+</body>
+</html>
