@@ -80,7 +80,7 @@ if (($cfg['AI_PROVIDER'] ?? 'gemini') === 'anthropic') {
     $pesanAi[] = ['role' => 'user', 'content' => $pesan];
     $j = panggil('https://api.anthropic.com/v1/messages', [
         'Content-Type: application/json', 'x-api-key: ' . ($cfg['ANTHROPIC_API_KEY'] ?? ''), 'anthropic-version: 2023-06-01'
-    ], ['model' => $cfg['ANTHROPIC_MODEL'] ?? 'claude-haiku-5-5', 'max_tokens' => 300, 'system' => $sistem, 'messages' => $pesanAi]);
+    ], ['model' => $cfg['ANTHROPIC_MODEL'] ?? 'claude-haiku-5-5', 'max_tokens' => 600, 'system' => $sistem, 'messages' => $pesanAi]);
     $jawaban = (string)($j['content'][0]['text'] ?? '');
 } else {
     $isi = [];
@@ -90,10 +90,11 @@ if (($cfg['AI_PROVIDER'] ?? 'gemini') === 'anthropic') {
     $j = panggil("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent", [
         'Content-Type: application/json', 'x-goog-api-key: ' . ($cfg['GEMINI_API_KEY'] ?? '')
     ], ['systemInstruction' => ['parts' => [['text' => $sistem]]], 'contents' => $isi,
-        'generationConfig' => ['maxOutputTokens' => 300, 'temperature' => 0.3]]);
+        'generationConfig' => ['maxOutputTokens' => 600, 'temperature' => 0.3]]);
     $jawaban = (string)($j['candidates'][0]['content']['parts'][0]['text'] ?? '');
 }
 
 // 6) Gagal atau kosong: balas ramah tanpa membocorkan detail teknis
 if (trim($jawaban) === '') keluar(502, ['error' => 'asisten tidak tersedia']);
-keluar(200, ['jawaban' => mb_substr(trim($jawaban), 0, 1200)]);
+$jawaban = preg_replace(['/\*\*(.+?)\*\*/s', '/^#+\s*/m', '/^\s*[*]\s+/m'], ['$1', '', '- '], trim($jawaban));
+keluar(200, ['jawaban' => mb_substr((string)$jawaban, 0, 1500)]);

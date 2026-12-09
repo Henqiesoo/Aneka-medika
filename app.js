@@ -796,6 +796,7 @@ async function kirimChat(teks) {
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.jawaban) throw new Error(d.error || "gagal");
+    d.jawaban = String(d.jawaban).replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "");
     tunggu.textContent = d.jawaban;
     chatRiwayat.push({ peran: "model", teks: d.jawaban });
     /* "Kode 123" di jawaban AI menjadi tombol yang membuka barangnya */
