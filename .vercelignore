@@ -1,0 +1,5 @@
+# File khusus Hostinger (PHP) tidak dipakai di Vercel
+api/*.php
+secrets/
+storage/
+catalog-asli/

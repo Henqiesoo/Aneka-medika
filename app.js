@@ -21,7 +21,7 @@ TOKO.chat = Object.assign({}, DEF.chat, TOKO.chat || {});
    Netlify belum punya server chat sehingga tombol chat disembunyikan */
 if (TOKO.chat.endpoint === "auto") {
   const host = location.hostname;
-  TOKO.chat.endpoint = /\.vercel\.app$/.test(host) ? "/api/chat" : /\.netlify\.app$/.test(host) || host === "localhost" || host === "127.0.0.1" ? "" : "/api/chat.php";
+  TOKO.chat.endpoint = /\.vercel\.app$/.test(host) ? "/api/asisten" : /\.netlify\.app$/.test(host) || host === "localhost" || host === "127.0.0.1" ? "" : "/api/chat.php";
 }
 
 const WA_OK = /^62[1-9]\d{7,12}$/.test(TOKO.wa);

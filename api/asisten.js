@@ -46,10 +46,14 @@ function bangunKonteks(produk, pertanyaan) {
 
 async function muatData(asal) {
   if (cache.produk && Date.now() - cache.waktu < 10 * 60 * 1000) return cache;
-  const [d, pr] = await Promise.all([
+  let pr = "";
+  try { pr = require("fs").readFileSync(require("path").join(__dirname, "prompt_sistem.txt"), "utf8"); } catch (e) { pr = ""; }
+  const [d, prWeb] = await Promise.all([
     fetch(asal + "/data/produk.json").then((r) => r.json()),
-    fetch(asal + "/api/prompt_sistem.txt").then((r) => (r.ok ? r.text() : ""))
+    pr ? Promise.resolve("") : fetch(asal + "/api/prompt_sistem.txt").then((r) => (r.ok ? r.text() : ""))
   ]);
+  pr = pr || prWeb;
+  if (!pr.trim()) throw new Error("aturan asisten tidak ditemukan");
   cache = { waktu: Date.now(), produk: d.produk || [], prompt: pr };
   return cache;
 }
@@ -72,7 +76,8 @@ module.exports = async (req, res) => {
   if (!key) return res.status(503).json({ error: "belum dikonfigurasi" });
 
   // hanya dari situs sendiri
-  const asal = "https://" + req.headers.host;
+  const proto = req.headers["x-forwarded-proto"] === "http" ? "http" : "https";
+  const asal = proto + "://" + req.headers.host;
   const izin = (process.env.ALLOWED_ORIGIN || asal).replace(/\/$/, "");
   if ((req.headers.origin || "").replace(/\/$/, "") !== izin) return res.status(403).json({ error: "asal tidak diizinkan" });
 
@@ -102,10 +107,14 @@ module.exports = async (req, res) => {
     clearTimeout(waktuHabis);
     const j = await r.json().catch(() => ({}));
     let jawaban = (((((j.candidates || [])[0] || {}).content || {}).parts || [])[0] || {}).text || "";
-    if (!r.ok || !jawaban.trim()) return res.status(502).json({ error: "asisten tidak tersedia" });
+    if (!r.ok || !jawaban.trim()) {
+      console.error("gemini", r.status, ((j.error || {}).status) || "", ((j.error || {}).message || "").slice(0, 200));
+      return res.status(502).json({ error: "asisten tidak tersedia" });
+    }
     jawaban = jawaban.trim().replace(/\*\*(.+?)\*\*/gs, "$1").replace(/^#+\s*/gm, "").replace(/^\s*\*\s+/gm, "- ");
     return res.status(200).json({ jawaban: jawaban.slice(0, 1500) });
   } catch (e) {
+    console.error("asisten", e && e.message, e && e.cause && e.cause.code);
     return res.status(502).json({ error: "asisten tidak tersedia" });
   }
 };
