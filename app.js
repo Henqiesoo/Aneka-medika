@@ -10,7 +10,7 @@ const DEF = {
   voucher: { aktif: false, jenis: "persen", nilai: 0, maksPotongan: 0, minBelanja: 0, berlakuSampai: "", kodePublik: [], kodeHash: [], catatan: "" },
   izinEdar: {}, sembunyikanTanpaIzin: false,
   kurir: ["J&T Express", "JNE", "SiCepat", "TIKI", "POS Indonesia"], linkLacak: {}, linkCekOngkir: "",
-  kebijakan: { retur: "", garansi: "" }, layaniInvoice: false, chat: { endpoint: "" }
+  kebijakan: { retur: "", garansi: "" }, layaniInvoice: false, chat: { endpoint: "" }, database: false
 };
 const TOKO = Object.assign({}, DEF, window.TOKO || {});
 TOKO.voucher = Object.assign({}, DEF.voucher, TOKO.voucher || {});
@@ -23,6 +23,11 @@ if (TOKO.chat.endpoint === "auto") {
   const host = location.hostname;
   TOKO.chat.endpoint = /\.vercel\.app$/.test(host) ? "/api/asisten" : /\.netlify\.app$/.test(host) || host === "localhost" || host === "127.0.0.1" ? "" : "/api/chat.php";
 }
+
+/* database hanya ada di hosting PHP; Vercel dan Netlify tetap membaca data/produk.json */
+const PAKAI_DB = TOKO.database === "auto"
+  ? !/\.(vercel|netlify)\.app$/.test(location.hostname) && !["localhost", "127.0.0.1", ""].includes(location.hostname)
+  : TOKO.database === true;
 
 const WA_OK = /^62[1-9]\d{7,12}$/.test(TOKO.wa);
 const KATEGORI = ["Semua", "Stetoskop", "Alat ukur", "Lab & reagen", "Alat bantu", "P3K & luka", "Lainnya"];
@@ -116,14 +121,22 @@ function olahProduk(d) {
       terjual: p.terjual || 0, terjualPlus: !!p.terjualPlus, rating: p.rating || 0, ulasan: p.jumlahUlasan || 0,
       ulasanPilihan: p.ulasan || [], sumber: p.sumber, diambil: p.diambil || "",
       ig: p.ig || "", fb: p.fb || "", yt: p.yt || "",
-      izin: String((TOKO.izinEdar || {})[p.kode] || "").trim(), tes: HASIL_TES.test(p.nama)
+      izin: String(p.izin || (TOKO.izinEdar || {})[p.kode] || "").trim(), tes: HASIL_TES.test(p.nama)
     };
   }).filter((p) => !(TOKO.sembunyikanTanpaIzin && !p.izin));
 }
+async function ambilJson(url) {
+  const r = await fetch(url, { cache: "no-cache" });
+  if (!r.ok) throw new Error(url + " HTTP " + r.status);
+  return r.json();
+}
 async function muatProduk() {
-  const r = await fetch("/data/produk.json", { cache: "no-cache" });
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  const d = await r.json();
+  let d = null;
+  if (PAKAI_DB) {
+    try { d = await ambilJson("/api/produk.php"); }
+    catch (e) { console.warn("database tidak terbaca, memakai data/produk.json:", e); }
+  }
+  if (!d) d = await ambilJson("/data/produk.json");
   products = olahProduk(d);
   const urutan = [...products].filter((p) => p.fotos.length && !p.habis)
     .sort((a, b) => b.terjual - a.terjual || b.rating - a.rating);
@@ -739,17 +752,62 @@ function kodePesanan() {
   return "AM-" + dua(d.getFullYear() % 100) + dua(d.getMonth() + 1) + dua(d.getDate()) + "-" +
     dua(d.getHours()) + dua(d.getMinutes()) + dua(d.getSeconds()) + huruf[Math.floor(Math.random() * huruf.length)] + huruf[Math.floor(Math.random() * huruf.length)];
 }
-function kirimWhatsApp() {
-  if (kekurangan().length) return;
+/* Catat pesanan di database dulu supaya kode berurutan dan harga mengikuti database.
+   Kalau server gagal, pesanan tetap dikirim ke WhatsApp dengan kode dari browser. */
+async function catatPesanan(rinci) {
+  const r = await fetch("/api/pesanan.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      item: rinci.map((i) => ({ id: i.barang.no, v: i.v, qty: i.qty })),
+      penerima: { nama: draft.name, telepon: draft.phone, alamat: draft.address, kecamatan: draft.kecamatan, kota: draft.city, pos: draft.pos },
+      kurir: draft.courier, catatan: draft.note, invoice: TOKO.layaniInvoice && draft.invoice,
+      namaInvoice: draft.invoiceName, voucher: draft.voucher
+    })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const e = new Error(j.error || "HTTP " + r.status);
+    e.status = r.status;
+    throw e;
+  }
+  return j;
+}
+let sedangKirim = false;
+async function kirimWhatsApp() {
+  if (kekurangan().length || sedangKirim) return;
   const rinci = rinciKeranjang();
-  const subtotal = rinci.reduce((t, i) => t + i.harga * i.qty, 0);
+  /* tab WhatsApp dibuka sekarang (masih dalam klik) supaya tidak diblokir browser saat menunggu server */
+  const tab = window.open("", "_blank");
+  let kode = "", baris = rinci.map((i) => ({ no: i.barang.no, nama: i.barang.name, v: i.v, qty: i.qty, harga: i.harga }));
+  if (PAKAI_DB) {
+    sedangKirim = true;
+    $("kirim").disabled = true;
+    $("petunjuk").textContent = "Mencatat pesanan…";
+    try {
+      const hasil = await catatPesanan(rinci);
+      kode = hasil.kode;
+      baris = hasil.item.map((i) => ({ no: i.id, nama: i.nama, v: i.varian, qty: i.qty, harga: i.harga }));
+    } catch (e) {
+      console.warn("pesanan tidak tercatat di server:", e);
+      if (e.status === 409 || e.status === 422) {
+        if (tab) tab.close();
+        sedangKirim = false;
+        renderKeranjang();
+        $("petunjuk").textContent = "Ada barang yang stoknya habis atau sudah berubah. Muat ulang halaman, lalu periksa keranjang.";
+        return;
+      }
+    }
+    sedangKirim = false;
+  }
+  if (!kode) kode = kodePesanan();
+  const subtotal = baris.reduce((t, i) => t + i.harga * i.qty, 0);
   const potongan = hitungPotongan(subtotal);
-  const kode = kodePesanan();
   const teks = [
     "Halo " + TOKO.nama + ", saya mau pesan.",
     "Kode pesanan: " + kode,
     "",
-    ...rinci.map((i, n) => (n + 1) + ". [" + i.barang.no + "] " + i.barang.name + (i.v ? " (" + i.v + ")" : "") + " x" + i.qty + " — " + rupiah(i.harga * i.qty)),
+    ...baris.map((i, n) => (n + 1) + ". [" + i.no + "] " + i.nama + (i.v ? " (" + i.v + ")" : "") + " x" + i.qty + " — " + rupiah(i.harga * i.qty)),
     "",
     "Subtotal barang: " + rupiah(subtotal),
     potongan ? "Voucher " + voucherAktif.kode + ": -" + rupiah(potongan) + " (mohon dikonfirmasi)" : null,
@@ -762,8 +820,9 @@ function kirimWhatsApp() {
     draft.note.trim() ? "Catatan: " + draft.note.trim() : null,
     "",
     "Mohon info ongkir dan total bayar. Setelah transfer, saya kirim foto bukti transfer di chat ini."
-  ].filter((baris) => baris !== null).join("\n");
-  window.open(waLink(teks), "_blank", "noopener");
+  ].filter((b) => b !== null).join("\n");
+  if (tab) { tab.opener = null; tab.location.href = waLink(teks); }
+  else location.href = waLink(teks);
   terkirim = { kode, total: subtotal - potongan };
   renderKeranjang();
   document.querySelector(".isi-laci").scrollTop = 0;

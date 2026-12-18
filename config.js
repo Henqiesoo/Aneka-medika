@@ -89,5 +89,10 @@ window.TOKO = {
      api/chat.php (Hostinger, key di secrets/config.php). API key TIDAK PERNAH ditulis di sini. */
   chat: {
     endpoint: "auto"             // "auto" = pilih otomatis (Vercel: /api/chat, Hostinger: /api/chat.php). "" = matikan chat
-  }
+  },
+
+  /* ---------- Database toko (Hostinger: PHP + MySQL) ----------
+     "auto" = di Hostinger barang dibaca dari database dan setiap pesanan dicatat (admin di /admin);
+     di Vercel/Netlify tetap memakai data/produk.json tanpa pencatatan. false = selalu tanpa database. */
+  database: "auto"
 };
