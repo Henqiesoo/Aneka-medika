@@ -4,3 +4,6 @@ secrets/*.key
 .env
 *.env
 storage/
+
+# alamat gudang owner: hanya di server/database, tidak di repo publik
+data/gudang.lokal.json

@@ -18,6 +18,7 @@ Paket Hostinger apa pun yang punya PHP 8.1+ dan MySQL bisa (Premium/Business Web
    Hostinger menambahkan kode akun di depannya, jadi hasilnya seperti `u123456789_aneka`. Catat ketiganya.
 3. Klik **Enter phpMyAdmin** pada database itu → tab **Import** → pilih `sql/aneka_medica.sql` dari repo ini → **Import**.
    Hasilnya: 243 barang dan 323 varian, tabel pesanan masih kosong.
+   Alamat gudang sengaja tidak disimpan di repo karena repo ini publik. Isi lewat admin → **Gudang**, atau pakai file SQL yang dibuat dengan `--gudang` (lihat catatan pengembang).
 
 > `aneka_medica.sql` menghapus tabel lama sebelum membuat yang baru. Impor **sekali saja** di awal. Kalau diimpor lagi setelah toko berjalan, semua pesanan hilang.
 
@@ -59,7 +60,7 @@ Login salah 5 kali dalam 15 menit akan dikunci sementara.
 
 ## 5. Berat barang dan alamat gudang
 
-Berat semua barang masih kosong. Dua cara mengisinya:
+Berat baru terisi untuk 10 stetoskop (700 g, perkiraan dari Ko 18 Des 2026, belum dicek di Seller Center). Sisanya masih kosong. Dua cara mengisinya:
 
 - **Sekaligus:** owner mengisi file *Isian berat barang dan alamat gudang - Aneka Medica.xlsx*. Buka sheet **Berat barang** → simpan sebagai CSV (Excel: Save As → CSV; Google Sheets: File → Download → CSV) → admin → **Impor berat** → unggah. Sel berat yang kosong dilewati, jadi bisa diimpor bertahap.
 - **Satu per satu:** admin → **Barang** → klik nama barang → isi berat dan ukuran.
@@ -87,7 +88,8 @@ Isi `GEMINI_API_KEY` atau `ANTHROPIC_API_KEY` di `secrets/config.php`. Atur angg
 
 ## Catatan untuk pengembang
 
-- Struktur tabel: `sql/skema.sql`. File impor dibuat ulang dengan `python3 tools/buat_sql.py` dari `data/produk.json`.
+- Struktur tabel: `sql/skema.sql`. File impor dibuat ulang dengan `python3 tools/buat_sql.py` dari `data/produk.json` dan berat di `data/berat.csv`.
+- Alamat gudang: simpan di file JSON di luar repo (kunci sama dengan tabel `pengaturan`, mis. `gudang_alamat`), lalu `python3 tools/buat_sql.py --gudang /path/gudang.json --keluar /path/aneka_medica.sql`. Jangan commit file itu.
 - Setelah toko berjalan, database adalah sumber data. `tools/bangun_data.py` dan `data/produk.json` hanya untuk staging (Vercel/Netlify) dan cadangan bila database mati; perubahan di admin tidak kembali ke file JSON.
 - `config.js` → `database: "auto"`: di Hostinger memakai database, di `*.vercel.app` / `*.netlify.app` / localhost tetap memakai JSON.
 - Belum ada di admin: menambah barang baru dan menambah/menghapus varian (sementara lewat phpMyAdmin).
