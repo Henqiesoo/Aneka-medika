@@ -53,3 +53,7 @@ Di `config.js` bagian `izinEdar`: `kode: "nomor"`, contoh `1: "AKL 20101234567"`
 ## Menyimpan rahasia
 
 Kata sandi dan API key **tidak boleh** ada di repo atau di `config.js`. Chat AI memakai file `secrets/config.php` di server (lihat `PANDUAN_HOSTINGER.md`).
+
+## Setelah pindah ke Hostinger
+
+Di Hostinger, harga, stok habis, tampil/sembunyi, berat, ukuran, nomor izin edar, dan link video per barang diubah lewat halaman admin (`/admin`), bukan lewat file di atas. Lihat `PANDUAN_HOSTINGER.md`.

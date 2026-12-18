@@ -3,3 +3,6 @@ api/*.php
 secrets/
 storage/
 catalog-asli/
+admin/
+sql/
+.htaccess

@@ -1,0 +1,25 @@
+# Hostinger (LiteSpeed/Apache) membaca file ini dari public_html.
+Options -Indexes
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Aktifkan dua baris ini setelah SSL gratis menyala di hPanel (atau pakai tombol "Force HTTPS" di hPanel).
+  # RewriteCond %{HTTPS} off
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # File kerja yang tidak boleh terbuka bila ikut terunggah
+  RewriteRule ^(sql|tools|catalog-asli|secrets|storage|\.git)(/|$) - [F,L]
+  RewriteRule ^api/(inti|katalog)\.php$ - [F,L]
+  RewriteRule ^admin/inti\.php$ - [F,L]
+  RewriteRule ^api/prompt_sistem\.txt$ - [F,L]
+  RewriteRule ^aneka-medica-210\.json$ - [F,L]
+  RewriteRule \.(md|py|csv|sql|log|bak)$ - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
