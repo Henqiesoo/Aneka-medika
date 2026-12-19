@@ -4,7 +4,7 @@
   1. aneka-medica-210.json   ekspor toko Shopee (sumber utama harga, varian, terjual, rating, ulasan)
   2. produk.csv              daftar lama (HANYA barang yang tidak ada di ekspor Shopee yang dipakai apa adanya;
                              barang yang sudah cocok dipakai fotonya/varian-warnanya)
-  3. data/tambahan.csv       isian manual Ko: link video IG/FB/YT, sembunyikan barang, dst.
+  3. data/tambahan.csv       isian manual Ko: link video IG/FB/YT, ganti nama, sembunyikan barang, dst.
 
 Pemakaian (dari folder repo):   python3 tools/bangun_data.py
 Hanya memakai pustaka standar Python. Tidak menghapus apa pun; hanya menulis data/produk.json
@@ -251,10 +251,12 @@ def main():
         })
         lama_saja += 1
 
-    # isian manual (data/tambahan.csv): link video, sembunyikan
+    # isian manual (data/tambahan.csv): link video, ganti nama, sembunyikan
     keluar = []
     for it in hasil:
         t = tambahan.get(str(it["kode"]), {})
+        if (t.get("nama") or "").strip():
+            it["nama"] = t["nama"].strip()
         for k in ("ig", "fb", "yt"):
             v = (t.get(k) or "").strip()
             if v:

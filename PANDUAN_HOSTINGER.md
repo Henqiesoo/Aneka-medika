@@ -60,7 +60,7 @@ Login salah 5 kali dalam 15 menit akan dikunci sementara.
 
 ## 5. Berat barang dan alamat gudang
 
-Berat 199 barang sudah terisi dari halaman Tokopedia toko (ANEKA MEDICA 1 dan 2, diambil 19 Des 2026). 44 barang masih kosong. Dua cara mengisinya:
+Berat 213 barang sudah terisi: dari halaman Tokopedia toko (ANEKA MEDICA 1 dan 2) dan dari owner, 19 Des 2026. 30 barang masih kosong. Dua cara mengisinya:
 
 - **Sekaligus:** owner mengisi file *Isian berat barang dan alamat gudang - Aneka Medica.xlsx*. Buka sheet **Berat barang** → simpan sebagai CSV (Excel: Save As → CSV; Google Sheets: File → Download → CSV) → admin → **Impor berat** → unggah. Sel berat yang kosong dilewati, jadi bisa diimpor bertahap.
 - **Satu per satu:** admin → **Barang** → klik nama barang → isi berat dan ukuran.
