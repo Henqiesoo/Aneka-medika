@@ -28,7 +28,7 @@ else:
         if harga_v and min(harga_v) != p["harga"]: peringatan.append(f"kode {k} {p['nama'][:30]}: harga ({p['harga']}) bukan harga varian terendah ({min(harga_v)})")
         if not p.get("foto"): peringatan.append(f"kode {k} {p['nama'][:40]}: tanpa foto")
         for ft in p.get("foto", []) + [v.get("foto") for v in p.get("varian", []) if v.get("foto")]:
-            if ft and not ft.startswith("s:") and not (ROOT / ft).exists(): salah.append(f"kode {k}: foto tidak ada di folder: {ft}")
+            if ft and not ft.startswith(("s:", "t:")) and not (ROOT / ft).exists(): salah.append(f"kode {k}: foto tidak ada di folder: {ft}")
         nm = re.sub(r"[^a-z0-9]", "", p["nama"].lower())
         if nm in nama: peringatan.append(f"nama ganda: kode {k} dan {nama[nm]} ({p['nama'][:40]})")
         nama[nm] = k

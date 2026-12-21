@@ -386,14 +386,14 @@ INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, ha
   (1, 0, 'Hitam', 1400000, 2700000, 989, 0, 'catalog/lm3-hitam.jpg', NULL),
   (1, 1, 'Merah', 1400000, 2700000, 989, 0, '', NULL),
   (1, 2, 'Biru', 1400000, 2700000, 1000, 0, 'catalog/lm3-biru.jpg', NULL),
-  (1, 3, 'Abu-abu', 1400000, 2700000, 999, 0, '', NULL),
+  (1, 3, 'Abu-abu', 1400000, 2700000, 999, 0, 't:VqbcmM/2024/8/28/9c403f62-208d-4242-9653-7ec633e8869b.jpg.webp', NULL),
   (1, 4, 'Copper', 1400000, 2700000, 998, 0, 'catalog/lm3-copper.jpg', NULL),
   (1, 5, 'Navy blue', 1600000, 3000000, 999, 0, 'catalog/lm3-navy-blue.jpg', NULL),
   (1, 6, 'Raspberry', 1400000, 2700000, 1000, 0, 'catalog/lm3-raspberry.jpg', NULL),
   (1, 7, 'Pearl pink', 1400000, 2700000, 999, 0, 'catalog/lm3-pearl-pink.jpg', NULL),
   (1, 8, 'Full black', 1600000, 3000000, 999, 0, 'catalog/lm3-full-black.jpg', NULL),
   (1, 9, 'Black rainbow', 1600000, 3000000, 999, 0, 'catalog/lm3-black-rainbow.jpg', NULL),
-  (1, 10, 'Black mirror', 1550000, 3000000, 1000, 0, '', NULL),
+  (1, 10, 'Black mirror', 1550000, 3000000, 1000, 0, 't:aphluv/1997/1/1/d6fb5e1d72d343aa90a232d1fc80dd9f~.jpeg.webp', NULL),
   (1, 11, 'Grey black', 1550000, 3000000, 1000, 0, 'catalog/lm3-grey-black.jpg', NULL),
   (1, 12, 'Red black', 1550000, 3000000, 1000, 0, 'catalog/lm3-red-black.jpg', NULL),
   (1, 13, 'Red black mirror', 1550000, 3000000, 999, 0, '', NULL),
@@ -401,11 +401,11 @@ INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, ha
   (1, 15, 'Navy black', 1600000, 3000000, 1000, 0, 'catalog/lm3-navy-black.jpg', NULL),
   (1, 16, 'Navy black mirror', 1600000, 3000000, 1000, 0, 'catalog/lm3-navy-black-mirror.jpg', NULL),
   (1, 17, 'Pink mirror', 1600000, 3000000, 999, 0, 'catalog/lm3-pink-mirror.jpg', NULL),
-  (1, 18, 'Soft pink mirror', 1550000, 3000000, 1000, 0, '', NULL),
+  (1, 18, 'Soft pink mirror', 1550000, 3000000, 1000, 0, 't:aphluv/1997/1/1/397988d1b9564600a4e5d8cc71a06445~.jpeg.webp', NULL),
   (1, 19, 'Raspberry rainbow', 1550000, 3000000, 1000, 0, 'catalog/lm3-raspberry-rainbow.jpg', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (13, 0, 'Hitam', 1200000, 2500000, 100, 0, '', NULL),
-  (13, 1, 'Navy', 1200000, 2500000, 100, 0, '', NULL);
+  (13, 0, 'Hitam', 1200000, 2500000, 100, 0, 't:aphluv/1997/1/1/5cf6171d107942fdb2b11ded01fc2fab~.jpeg.webp', NULL),
+  (13, 1, 'Navy', 1200000, 2500000, 100, 0, 't:aphluv/1997/1/1/f34c51b2774445c58b321064e44573ff~.jpeg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (16, 0, 'HI7022M 470mV 230ml', 1000000, NULL, 98, 0, '', NULL),
   (16, 1, 'HI7022L 470mV 500ml', 1300000, NULL, 98, 0, '', NULL);
@@ -422,55 +422,55 @@ INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, ha
   (38, 3, 'XL', 725000, NULL, 92, 0, '', NULL),
   (38, 4, 'XXL', 725000, NULL, 89, 0, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (49, 0, 'Stetoskop+case hitam', 310000, NULL, 987, 0, '', NULL),
-  (49, 1, 'Stetoskop+case abu', 310000, NULL, 987, 0, '', NULL),
-  (49, 2, 'Stetoskop+case navy', 310000, NULL, 987, 0, '', NULL),
-  (49, 3, 'Stetoskop+case pink', 310000, NULL, 979, 0, '', NULL);
+  (49, 0, 'Stetoskop+case hitam', 310000, NULL, 987, 0, 't:VqbcmM/2023/4/6/1bb3b527-7fdd-45d3-a61e-caab6f7428f1.jpg.webp', NULL),
+  (49, 1, 'Stetoskop+case abu', 310000, NULL, 987, 0, 't:VqbcmM/2023/4/6/a780bd43-d9f4-4cad-8f8b-f69c234c8e5a.jpg.webp', NULL),
+  (49, 2, 'Stetoskop+case navy', 310000, NULL, 987, 0, 't:VqbcmM/2023/4/6/128c8a8f-b77e-48b5-a466-b002244c1d72.jpg.webp', NULL),
+  (49, 3, 'Stetoskop+case pink', 310000, NULL, 979, 0, 't:VqbcmM/2023/4/6/f001b60c-6edb-4f7a-8c3d-ec72ceb68b7f.jpg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (52, 0, 'Hitam', 40000, NULL, 993, 0, '', NULL),
-  (52, 1, 'Abu', 40000, NULL, 993, 0, '', NULL),
-  (52, 2, 'Pink', NULL, NULL, NULL, 1, '', NULL);
+  (52, 0, 'Hitam', 40000, NULL, 993, 0, 't:VqbcmM/2023/3/7/fa26fccf-b2cb-4c9b-8a8c-40457c83968b.jpg.webp', NULL),
+  (52, 1, 'Abu', 40000, NULL, 993, 0, 't:VqbcmM/2023/3/7/8ba90332-5ae5-495c-ac1a-805a0674b1b9.jpg.webp', NULL),
+  (52, 2, 'Pink', NULL, NULL, NULL, 1, 't:VqbcmM/2023/3/7/b08ea40e-6534-49b9-ad64-62ca916ecddb.jpg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (55, 0, 'Shima', NULL, NULL, NULL, 1, '', NULL),
-  (55, 1, 'Coklat', 340000, NULL, 493, 0, '', NULL);
+  (55, 1, 'Coklat', 340000, NULL, 493, 0, 't:VqbcmM/2022/11/27/64c2b9c6-5595-4fe6-8ea6-800bea69f526.jpg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (56, 0, 'Hitam', NULL, NULL, NULL, 1, '', NULL),
-  (56, 1, 'Blue navy', 123000, NULL, 988, 0, '', NULL),
-  (56, 2, 'Abu', 123000, NULL, 992, 0, '', NULL),
-  (56, 3, 'Pink', 123000, NULL, 955, 0, '', NULL);
+  (56, 0, 'Hitam', NULL, NULL, NULL, 1, 't:VqbcmM/2022/11/5/2262c89e-d26d-4306-bb6e-43bf28a7b0d3.jpg.webp', NULL),
+  (56, 1, 'Blue navy', 123000, NULL, 988, 0, 't:VqbcmM/2022/11/5/f4cf3467-4026-46ff-b813-9aad8cdfc7fa.jpg.webp', NULL),
+  (56, 2, 'Abu', 123000, NULL, 992, 0, 't:VqbcmM/2022/11/5/0c6d4344-7c8f-454d-a036-5446a378c880.jpg.webp', NULL),
+  (56, 3, 'Pink', 123000, NULL, 955, 0, 't:VqbcmM/2022/11/5/f689bc67-6a02-49ee-bf22-bc63c334974b.jpg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (63, 0, 'Modern Hitam', 1000000, NULL, 81, 0, '', NULL),
   (63, 1, 'Modern Silver', NULL, NULL, NULL, 1, '', NULL),
   (63, 2, 'Modern Gold', NULL, NULL, NULL, 1, '', NULL),
   (63, 3, 'Hitam electric pijat', 1250000, NULL, 100, 0, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (64, 0, 'Merah', 50000, NULL, 988, 0, '', NULL),
-  (64, 1, 'Biru', 50000, NULL, 965, 0, '', NULL),
-  (64, 2, 'Hijau', 50000, NULL, 996, 0, '', NULL),
-  (64, 3, 'Abu', 50000, NULL, 996, 0, '', NULL);
+  (64, 0, 'Merah', 50000, NULL, 988, 0, 't:VqbcmM/2022/8/23/a41120d1-94f0-4082-9f5c-24215569ec4a.jpg.webp', NULL),
+  (64, 1, 'Biru', 50000, NULL, 965, 0, 't:VqbcmM/2022/8/23/ee02acaf-fbc4-4f69-a8d9-64c32f8262c6.jpg.webp', NULL),
+  (64, 2, 'Hijau', 50000, NULL, 996, 0, 't:VqbcmM/2023/5/5/971666f0-63d0-45b0-92e9-324205d6e83c.jpg.webp', NULL),
+  (64, 3, 'Abu', 50000, NULL, 996, 0, 't:VqbcmM/2023/5/5/dcf0d574-5055-4d21-bf4f-a3b182178332.jpg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (65, 0, 'Foam abu', 165000, NULL, 1000, 0, '', NULL),
-  (65, 1, 'Foam biru', NULL, NULL, NULL, 1, '', NULL),
-  (65, 2, 'Foam hitam', 165000, NULL, 999, 0, '', NULL),
-  (65, 3, 'Foam pink', NULL, NULL, NULL, 1, '', NULL),
-  (65, 4, 'Foam ungu', NULL, NULL, NULL, 1, '', NULL),
-  (65, 5, 'Bantal gel', NULL, NULL, NULL, 1, '', NULL),
-  (65, 6, 'Gel abu', 260000, NULL, 99, 0, '', NULL),
-  (65, 7, 'Gel biru', NULL, NULL, NULL, 1, '', NULL),
-  (65, 8, 'Gel hitam', 245000, NULL, 98, 0, '', NULL),
-  (65, 9, 'Gel pink', NULL, NULL, NULL, 1, '', NULL),
-  (65, 10, 'Gel ungu', NULL, NULL, NULL, 1, '', NULL);
+  (65, 0, 'Foam abu', 165000, NULL, 1000, 0, 't:VqbcmM/2022/8/23/9e131fd1-eaeb-43fe-b613-b138287bc93c.jpg.webp', NULL),
+  (65, 1, 'Foam biru', NULL, NULL, NULL, 1, 't:VqbcmM/2022/8/23/ed287a44-8787-45c0-afe8-698428b3ddfc.jpg.webp', NULL),
+  (65, 2, 'Foam hitam', 165000, NULL, 999, 0, 't:VqbcmM/2022/8/23/701a752c-2895-4b03-82d7-f0ac6639596c.jpg.webp', NULL),
+  (65, 3, 'Foam pink', NULL, NULL, NULL, 1, 't:VqbcmM/2022/8/23/ab682ad6-f24b-4e51-a60b-d8bb5e4e38c9.jpg.webp', NULL),
+  (65, 4, 'Foam ungu', NULL, NULL, NULL, 1, 't:VqbcmM/2022/8/23/1e2691d9-4dc4-4ea4-a64c-005c9d67bd22.jpg.webp', NULL),
+  (65, 5, 'Bantal gel', NULL, NULL, NULL, 1, 't:VqbcmM/2022/8/23/cc4f6924-47d6-4392-862d-fb783d92b1e1.jpg.webp', NULL),
+  (65, 6, 'Gel abu', 260000, NULL, 99, 0, 't:VqbcmM/2022/8/23/e4f5c1aa-e00d-4f23-9c5f-3028da3607a5.jpg.webp', NULL),
+  (65, 7, 'Gel biru', NULL, NULL, NULL, 1, 't:VqbcmM/2022/8/23/af16c768-ad06-4448-8a83-16a220fca7d8.jpg.webp', NULL),
+  (65, 8, 'Gel hitam', 245000, NULL, 98, 0, 't:VqbcmM/2022/8/23/10d3cdbd-3458-4a44-8e25-09e2b918e781.jpg.webp', NULL),
+  (65, 9, 'Gel pink', NULL, NULL, NULL, 1, 't:VqbcmM/2022/8/23/bf558a54-b8a1-4c12-ab24-0f11c8202d84.jpg.webp', NULL),
+  (65, 10, 'Gel ungu', NULL, NULL, NULL, 1, 't:VqbcmM/2022/8/23/6088a2e3-febc-479b-9974-ffda78eaa840.jpg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (69, 0, 'Hi70300L', 650000, NULL, 581, 0, '', NULL),
   (69, 1, 'Hi70300M', 550000, NULL, 91, 0, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (72, 0, 'Ph 4 100ml', 115000, NULL, 1637, 0, '', NULL),
-  (72, 1, 'Ph 7 100ml', 115000, NULL, 1637, 0, '', NULL),
-  (72, 2, 'Ph 10 100ml', 115000, NULL, 3099, 0, '', NULL);
+  (72, 0, 'Ph 4 100ml', 115000, NULL, 1637, 0, 't:hDjmkQ/2021/10/2/fe385195-0717-4940-8715-c29f600066ef.jpg.webp', NULL),
+  (72, 1, 'Ph 7 100ml', 115000, NULL, 1637, 0, 't:hDjmkQ/2021/10/2/955ae95e-f31d-4f8e-991c-125abd1439c0.jpg.webp', NULL),
+  (72, 2, 'Ph 10 100ml', 115000, NULL, 3099, 0, 't:hDjmkQ/2021/10/2/6acbd85e-2ae6-4695-8b57-f8113ecf39e4.jpg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (73, 0, 'ph10', 315000, NULL, 5929, 0, '', NULL),
-  (73, 1, 'ph7', 315000, NULL, 777, 0, '', NULL),
-  (73, 2, 'ph4', 315000, NULL, 2981, 0, '', NULL);
+  (73, 0, 'ph10', 315000, NULL, 5929, 0, 't:hDjmkQ/2021/10/2/306957ce-72a2-4b8b-a360-7d331b6742ef.jpg.webp', NULL),
+  (73, 1, 'ph7', 315000, NULL, 777, 0, 't:hDjmkQ/2021/10/2/7ae0e6ae-ecb4-410b-994d-9cd9c52071f4.jpg.webp', NULL),
+  (73, 2, 'ph4', 315000, NULL, 2981, 0, 't:hDjmkQ/2021/10/2/77f88bce-b5bc-4217-986d-c73e660f52da.jpg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (75, 0, 'Hbsab Orient gene', 240000, NULL, 350, 0, '', NULL),
   (75, 1, 'Hbsab Healgen', NULL, NULL, NULL, 1, '', NULL);
@@ -483,21 +483,21 @@ INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, ha
   (83, 2, 'Ph 10 250ml', 220000, NULL, 799, 0, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (84, 0, 'Black Rainbow', 4200000, 8200000, 100, 0, 'catalog/lm4-black-rainbow.jpg', NULL),
-  (84, 1, 'Burgundy', 4200000, 8200000, 100, 0, '', NULL),
-  (84, 2, 'Burgundy Black', 4000000, 8000000, 100, 0, '', NULL),
+  (84, 1, 'Burgundy', 4200000, 8200000, 100, 0, 't:aphluv/1997/1/1/d38cb0e0849f4a4db03c939242bf9c89~.jpeg.webp', NULL),
+  (84, 2, 'Burgundy Black', 4000000, 8000000, 100, 0, 't:aphluv/1997/1/1/428f9b6b12044da8a7f808ae9af208fd~.jpeg.webp', NULL),
   (84, 3, 'Full Black', 4200000, 8200000, 100, 0, 'catalog/lm4-full-black.jpg', NULL),
   (84, 4, 'Hitam', 4000000, 8000000, 100, 0, 'catalog/lm4-hitam.jpg', NULL),
-  (84, 5, 'Merah', 4000000, 8000000, 100, 0, '', NULL),
-  (84, 6, 'Abu-abu', 4000000, 8000000, 100, 0, '', NULL),
-  (84, 7, 'Navy', 4000000, 8000000, 100, 0, '', NULL),
-  (84, 8, 'Red black rainbow', 4200000, 8200000, 100, 0, '', NULL),
+  (84, 5, 'Merah', 4000000, 8000000, 100, 0, 't:aphluv/1997/1/1/de093a224af346098a100f69f07c1cae~.jpeg.webp', NULL),
+  (84, 6, 'Abu-abu', 4000000, 8000000, 100, 0, 't:aphluv/1997/1/1/57b4044af5a94a17b1a7b1c3feacc0b2~.jpeg.webp', NULL),
+  (84, 7, 'Navy', 4000000, 8000000, 100, 0, 't:aphluv/1997/1/1/f3b7019821f84b4e9119653c11d0ebb1~.jpeg.webp', NULL),
+  (84, 8, 'Red black rainbow', 4200000, 8200000, 100, 0, 't:aphluv/1997/1/1/fabd914cee5e49dfa58b07c840b42276~.jpeg.webp', NULL),
   (84, 9, 'Grey black', 4200000, 8200000, 100, 0, 'catalog/lm4-grey-black.jpg', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (88, 0, 'Orient Ns1', 920000, NULL, 75, 0, '', NULL),
   (88, 1, 'Egens NS1', NULL, NULL, NULL, 1, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (93, 0, 'Apex pm 100 B', NULL, NULL, NULL, 1, '', NULL),
-  (93, 1, 'Apex domus 2', 3500000, NULL, 97, 0, '', NULL);
+  (93, 0, 'Apex pm 100 B', NULL, NULL, NULL, 1, 't:aphluv/1997/1/1/1e8b4c83da32455d8f2e37842b7eaa61~.jpeg.webp', NULL),
+  (93, 1, 'Apex domus 2', 3500000, NULL, 97, 0, 't:aphluv/1997/1/1/5e0c905a6e584d7c9a021c3e22f83a00~.jpeg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (102, 0, 'Plus adaptor', 1100000, NULL, 100, 0, '', NULL),
   (102, 1, 'Tanpa adaptor', 1100000, NULL, 100, 0, '', NULL),
@@ -570,23 +570,23 @@ INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, ha
   (119, 1, 'Bayi', 400000, NULL, 45, 0, '', NULL),
   (119, 2, 'Dewasa', 400000, NULL, 82, 0, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (120, 0, 'Merah', 225000, NULL, 162, 0, '', NULL),
-  (120, 1, 'Ungu', 225000, NULL, 162, 0, '', NULL),
-  (120, 2, 'Biru', 225000, NULL, 185, 0, '', NULL),
-  (120, 3, 'Hitam', NULL, NULL, NULL, 1, '', NULL),
-  (120, 4, 'Kuning', 225000, NULL, 187, 0, '', NULL);
+  (120, 0, 'Merah', 225000, NULL, 162, 0, 't:aphluv/1997/1/1/45fdf038ebe84a649e339d4f6a99611c~.jpeg.webp', NULL),
+  (120, 1, 'Ungu', 225000, NULL, 162, 0, 't:aphluv/1997/1/1/4ad5973d873d4f13a1b64e918134c5d8~.jpeg.webp', NULL),
+  (120, 2, 'Biru', 225000, NULL, 185, 0, 't:aphluv/1997/1/1/c5bff34a274e4295b0028974ad14fba1~.jpeg.webp', NULL),
+  (120, 3, 'Hitam', NULL, NULL, NULL, 1, 't:VqbcmM/2022/11/26/a5bc9c1a-d16e-4f0b-872e-dbfc4a68022f.jpg.webp', NULL),
+  (120, 4, 'Kuning', 225000, NULL, 187, 0, 't:aphluv/1997/1/1/df0d5b9a46a54cec9f131894c3254f68~.jpeg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (123, 0, 'vasofix 18', 7000, NULL, 70, 0, '', NULL),
   (123, 1, 'vasofix 20', NULL, NULL, NULL, 1, '', NULL),
   (123, 2, 'Vasofix 22', NULL, NULL, NULL, 1, '', NULL),
   (123, 3, 'Vasofix 24', NULL, NULL, NULL, 1, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (126, 0, 'Onemed', 150000, NULL, 615, 0, '', NULL),
-  (126, 1, 'Shima', NULL, NULL, NULL, 1, '', NULL),
-  (126, 2, 'Kotak duduk hitam', 150000, NULL, 1966, 0, '', NULL),
-  (126, 3, 'Kotak duduk abu', 150000, NULL, 5, 0, '', NULL),
+  (126, 0, 'Onemed', 150000, NULL, 615, 0, 't:VqbcmM/2022/8/8/ed99e76b-10fa-4f8e-a647-1193ed79d004.jpg.webp', NULL),
+  (126, 1, 'Shima', NULL, NULL, NULL, 1, 't:VqbcmM/2022/11/27/a739c896-1490-4b98-8667-1b6621939619.jpg.webp', NULL),
+  (126, 2, 'Kotak duduk hitam', 150000, NULL, 1966, 0, 't:VqbcmM/2022/8/8/a35fc865-d05a-4105-9ef8-e0852fe3c92b.png.webp', NULL),
+  (126, 3, 'Kotak duduk abu', 150000, NULL, 5, 0, 't:VqbcmM/2022/11/27/3f466918-5a82-4a13-aef0-6e9f0972a532.jpg.webp', NULL),
   (126, 4, 'Coklat premium', 340000, NULL, 438, 0, '', NULL),
-  (126, 5, 'Tongkat + senter', 400000, NULL, 967, 0, '', NULL),
+  (126, 5, 'Tongkat + senter', 400000, NULL, 967, 0, 't:VqbcmM/2024/6/13/70b2f769-6a4e-4079-a1ec-18eff01ffb07.jpg.webp', NULL),
   (126, 6, 'Coklat standar', 250000, NULL, 100, 0, '', NULL),
   (126, 7, 'Dudukan bulat abu', NULL, NULL, NULL, 1, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
@@ -636,7 +636,7 @@ INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, ha
   (149, 3, 'XL', 260000, NULL, 95, 0, '', NULL),
   (149, 4, 'XXL', 260000, NULL, 100, 0, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (152, 0, 'Onemed', 440000, NULL, 9839, 0, '', NULL),
+  (152, 0, 'Onemed', 440000, NULL, 9839, 0, 't:VqbcmM/2022/10/27/c2fc3782-6dc0-4cb0-bbc7-a3b4e799ce3c.jpg.webp', NULL),
   (152, 1, 'Qdc M7', 440000, NULL, 94923, 0, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (153, 0, 'orient syphilis', 280000, NULL, 400, 0, '', NULL),
@@ -684,9 +684,9 @@ INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, ha
   (169, 2, 'L', 310000, NULL, 96, 0, '', NULL),
   (169, 3, 'XL', 310000, NULL, 99, 0, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (171, 0, 'Coklat premium', 340000, NULL, 415, 0, '', NULL),
-  (171, 1, 'Tongkat dgn senter', 400000, NULL, 896, 0, '', NULL),
-  (171, 2, 'Coklat standar', 250000, NULL, 100, 0, '', NULL);
+  (171, 0, 'Coklat premium', 340000, NULL, 415, 0, 't:aphluv/1997/1/1/3523576c3e6044d19375d1e39961a44c~.jpeg.webp', NULL),
+  (171, 1, 'Tongkat dgn senter', 400000, NULL, 896, 0, 't:VqbcmM/2024/6/13/343e66d3-0840-48e1-9aee-c2b92ed910ef.jpg.webp', NULL),
+  (171, 2, 'Coklat standar', 250000, NULL, 100, 0, 't:VqbcmM/2024/10/26/dc9c21a4-9125-4cb6-b930-87e4b56c0cf0.jpg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (175, 0, 'S', 920000, NULL, 90, 0, '', NULL),
   (175, 1, 'M', 920000, NULL, 90, 0, '', NULL),
@@ -724,8 +724,8 @@ INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, ha
   (185, 3, 'XL', 310000, NULL, 93, 0, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (188, 0, 'Cream', 300000, NULL, 932, 0, '', NULL),
-  (188, 1, 'Apex', 500000, NULL, 9697, 0, '', NULL),
-  (188, 2, 'Biru', 500000, NULL, 9697, 0, '', NULL);
+  (188, 1, 'Apex', 500000, NULL, 9697, 0, 't:VqbcmM/2022/11/16/26cb7c12-ab5d-456d-b9d4-3cee0552afd4.jpg.webp', NULL),
+  (188, 2, 'Biru', 500000, NULL, 9697, 0, 't:VqbcmM/2022/11/16/1dceb1c5-75c3-40d3-8507-6446e7126a61.jpg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (189, 0, 'S', 300000, NULL, 93, 0, '', NULL),
   (189, 1, 'M', 300000, NULL, 97, 0, '', NULL),
@@ -762,10 +762,10 @@ INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, ha
   (206, 2, 'L', 310000, NULL, 100, 0, '', NULL),
   (206, 3, 'XL', 310000, NULL, 100, 0, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (225, 0, 'Merah', 1300000, 2600000, 1000, 0, '', NULL),
-  (225, 1, 'Hitam', 1300000, 2600000, 1000, 0, '', NULL),
-  (225, 2, 'Navy', 1300000, 2600000, 1000, 0, '', NULL),
-  (225, 3, 'Raspberry', 1300000, 2600000, 1000, 0, '', NULL);
+  (225, 0, 'Merah', 1300000, 2600000, 1000, 0, 't:aphluv/1997/1/1/67f7d8585dcb493d9e410fa909e3e48d~.jpeg.webp', NULL),
+  (225, 1, 'Hitam', 1300000, 2600000, 1000, 0, 't:aphluv/1997/1/1/7d600c9c38ca405a896a9e573c1ab3af~.jpeg.webp', NULL),
+  (225, 2, 'Navy', 1300000, 2600000, 1000, 0, 't:aphluv/1997/1/1/39ffb33178364b87884b63397bf7a7b1~.jpeg.webp', NULL),
+  (225, 3, 'Raspberry', 1300000, 2600000, 1000, 0, 't:aphluv/1997/1/1/fbb10a673f38464a8ec1b630872328b3~.jpeg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
   (231, 0, '300gr', 1950000, NULL, 91, 0, '', NULL),
   (231, 1, '600gr', 2150000, NULL, 96, 0, '', NULL),

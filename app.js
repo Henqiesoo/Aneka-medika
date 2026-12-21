@@ -54,6 +54,8 @@ const kurirDipakai = TOKO.kurir.map((k) => k.split(" ")[0]).join(" · ");
 function fotoUrl(f, kecil) {
   if (!f) return "";
   if (f.startsWith("s:")) return CDN_FOTO + f.slice(2) + (kecil ? "_tn" : "");
+  /* foto varian dari halaman Tokopedia toko (data/foto_varian.csv) */
+  if (/^t:[\w/.~-]+$/.test(f)) return "https://images.tokopedia.net/img/cache/" + (kecil ? "200-square/" : "700/") + f.slice(2);
   return "/" + f.replace(/^\//, "");
 }
 function salahFoto(img) {
@@ -73,7 +75,7 @@ window.salahFoto = salahFoto;
 const imgTag = (f, alt, opsi = {}) => {
   const kecil = fotoUrl(f, opsi.kecil !== false);
   const penuh = fotoUrl(f, false);
-  const luar = f.startsWith("s:");
+  const luar = f.startsWith("s:") || f.startsWith("t:");
   return `<img src="${esc(kecil)}" data-penuh="${esc(penuh)}" onerror="salahFoto(this)" alt="${esc(alt)}"` +
     `${luar ? ' referrerpolicy="no-referrer"' : ""} decoding="async"${opsi.cepat ? "" : ' loading="lazy"'}` +
     ` width="${opsi.w || 540}" height="${opsi.h || 540}"${opsi.induk ? ' data-induk="1"' : ""}${opsi.seni ? ` data-seni="${esc(opsi.seni)}"` : ""}>`;

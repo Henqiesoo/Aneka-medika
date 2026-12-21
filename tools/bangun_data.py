@@ -23,6 +23,7 @@ PADANAN = ROOT / "data" / "padanan_lama.json"
 KODE = ROOT / "data" / "kode_produk.json"
 KELUAR = ROOT / "data" / "produk.json"
 BERAT = ROOT / "data" / "berat.csv"
+FOTO_VARIAN = ROOT / "data" / "foto_varian.csv"
 
 KATEGORI = ["Stetoskop", "Alat ukur", "Lab & reagen", "Alat bantu", "P3K & luka", "Lainnya"]
 MAKS_HARGA = 50_000_000  # angka di atas ini dianggap salah baca (mis. "Rp710.000.740.000")
@@ -255,6 +256,17 @@ def main():
     # isian manual (data/tambahan.csv): link video, ganti nama, sembunyikan
     ada_berat = {int(r["kode"]) for r in baca_csv(BERAT) if str(r.get("kode", "")).strip().isdigit()
                  and str(r.get("berat_gram", "")).strip()}
+    # foto varian dari halaman Tokopedia toko, hanya untuk varian yang belum punya foto
+    foto_varian = {}
+    for r in baca_csv(FOTO_VARIAN):
+        f = str(r.get("foto", "")).strip()
+        if str(r.get("kode", "")).strip().isdigit() and re.fullmatch(r"t:[A-Za-z0-9/_.~-]+", f):
+            foto_varian[(int(r["kode"]), str(r.get("varian", "")).strip().lower())] = f
+    for it in hasil:
+        for v in it.get("varian") or []:
+            f = foto_varian.get((it["kode"], v["nama"].strip().lower()))
+            if f and not v.get("foto"):
+                v["foto"] = f
     keluar = []
     for it in hasil:
         t = tambahan.get(str(it["kode"]), {})
