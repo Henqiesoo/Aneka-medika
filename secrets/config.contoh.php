@@ -15,7 +15,7 @@ return [
     'ADMIN_PASSWORD_HASH' => '',
 
     // Alamat situs resmi, tanpa garis miring di akhir. Pesanan dan chat dari alamat lain ditolak.
-    'ALLOWED_ORIGIN'    => 'https://NAMADOMAIN.com',
+    'ALLOWED_ORIGIN'    => 'https://anekamedica.id',
 
     // Chat asisten AI (opsional)
     'AI_PROVIDER'       => 'gemini',                 // 'gemini' atau 'anthropic'

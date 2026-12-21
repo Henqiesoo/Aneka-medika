@@ -46,7 +46,7 @@ Cara lain: hPanel → **Advanced** → **Git** bisa menarik repo langsung, tapi 
    ```
 2. Salin isi `secrets/config.contoh.php` dari repo menjadi `secrets/config.php`, lalu isi:
    - `DB_NAME`, `DB_USER`, `DB_PASS` dari langkah 1 (`DB_HOST` tetap `localhost`);
-   - `ALLOWED_ORIGIN`: alamat situs, mis. `https://anekamedica.com` (tanpa `/` di akhir). Pesanan dari alamat lain ditolak.
+   - `ALLOWED_ORIGIN`: alamat situs, mis. `https://anekamedica.id` (tanpa `/` di akhir). Pesanan dari alamat lain ditolak.
 3. Simpan. Jangan kirim isi file ini lewat chat, dan jangan unggah ke GitHub.
 
 ## 4. Atur kata sandi admin
