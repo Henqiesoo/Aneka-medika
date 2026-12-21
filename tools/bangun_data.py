@@ -256,11 +256,12 @@ def main():
     # isian manual (data/tambahan.csv): link video, ganti nama, sembunyikan
     ada_berat = {int(r["kode"]) for r in baca_csv(BERAT) if str(r.get("kode", "")).strip().isdigit()
                  and str(r.get("berat_gram", "")).strip()}
-    # foto varian dari halaman Tokopedia toko, hanya untuk varian yang belum punya foto
+    # foto varian dari Tokopedia toko atau foto toko di catalog/, hanya untuk varian yang belum punya foto
     foto_varian = {}
     for r in baca_csv(FOTO_VARIAN):
         f = str(r.get("foto", "")).strip()
-        if str(r.get("kode", "")).strip().isdigit() and re.fullmatch(r"t:[A-Za-z0-9/_.~-]+", f):
+        ok = re.fullmatch(r"t:[A-Za-z0-9/_.~-]+", f) or (re.fullmatch(r"catalog/[A-Za-z0-9_.-]+", f) and (ROOT / f).exists())
+        if str(r.get("kode", "")).strip().isdigit() and ok:
             foto_varian[(int(r["kode"]), str(r.get("varian", "")).strip().lower())] = f
     for it in hasil:
         for v in it.get("varian") or []:
