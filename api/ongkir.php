@@ -63,7 +63,7 @@ try {
         $label = mb_substr(trim((string)($h['courier_name'] ?? $kk) . ' ' . (string)($h['courier_service_name'] ?? $lk)), 0, 40);
         $id = bin2hex(random_bytes(16));
         $simpan->execute([$id, $pos, $totalBerat, $kk, $lk, $label, $harga, time()]);
-        $daftar[] = ['kutip' => $id, 'label' => $label, 'harga' => $harga, 'durasi' => mb_substr((string)($h['duration'] ?? ''), 0, 40)];
+        $daftar[] = ['kutip' => $id, 'label' => $label, 'harga' => $harga, 'durasi' => mb_substr(str_ireplace(['days', 'day', 'hours', 'hour'], ['hari', 'hari', 'jam', 'jam'], (string)($h['duration'] ?? '')), 0, 40)];
     }
     usort($daftar, fn($a, $b) => $a['harga'] <=> $b['harga']);
 } catch (Throwable $e) {
