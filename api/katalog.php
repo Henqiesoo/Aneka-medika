@@ -19,7 +19,7 @@ function kataKunci(string $teks): array {
 function bangunKonteks(string $dataFile, string $pertanyaan, int $maksDetail = 10): string {
     if (!is_file($dataFile)) return "KATALOG: (tidak tersedia)\n";
     $d = json_decode((string)file_get_contents($dataFile), true);
-    $produk = $d['produk'] ?? [];
+    $produk = array_values(array_filter($d['produk'] ?? [], fn($p) => empty($p['arsip'])));
     $kunci = kataKunci($pertanyaan);
 
     $daftar = '';

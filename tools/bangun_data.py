@@ -22,6 +22,7 @@ TAMBAHAN = ROOT / "data" / "tambahan.csv"
 PADANAN = ROOT / "data" / "padanan_lama.json"
 KODE = ROOT / "data" / "kode_produk.json"
 KELUAR = ROOT / "data" / "produk.json"
+BERAT = ROOT / "data" / "berat.csv"
 
 KATEGORI = ["Stetoskop", "Alat ukur", "Lab & reagen", "Alat bantu", "P3K & luka", "Lainnya"]
 MAKS_HARGA = 50_000_000  # angka di atas ini dianggap salah baca (mis. "Rp710.000.740.000")
@@ -252,6 +253,8 @@ def main():
         lama_saja += 1
 
     # isian manual (data/tambahan.csv): link video, ganti nama, sembunyikan
+    ada_berat = {int(r["kode"]) for r in baca_csv(BERAT) if str(r.get("kode", "")).strip().isdigit()
+                 and str(r.get("berat_gram", "")).strip()}
     keluar = []
     for it in hasil:
         t = tambahan.get(str(it["kode"]), {})
@@ -263,6 +266,9 @@ def main():
                 it[k] = v
         if (t.get("tampil") or "ya").strip().lower() == "tidak":
             continue
+        # barang tanpa berat diarsipkan: tetap di data, tidak tampil di etalase dan chat
+        if it["kode"] not in ada_berat:
+            it["arsip"] = True
         keluar.append(it)
 
     keluar.sort(key=lambda x: x["kode"])
@@ -275,6 +281,7 @@ def main():
     kat = {}
     for it in keluar:
         kat[it["kategori"]] = kat.get(it["kategori"], 0) + 1
+    print(f"arsip (belum ada berat): {sum(1 for it in keluar if it.get('arsip'))} barang")
     print(f"data/produk.json: {len(keluar)} barang ({len(keluar) - lama_saja} dari Shopee, {lama_saja} barang lama dibiarkan)")
     print("kategori:", kat)
 

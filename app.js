@@ -112,7 +112,7 @@ function simpan() {
 /* ---------- membaca data ---------- */
 const HASIL_TES = /\b(hiv|syphilis|sifilis|hcg|hbsag|hbsab|hcv|hav|typoid|tifoid|dengue|ns1|narkoba|amp|mop|thc|met|coc|bzo|monotes|rapid test|multi drug|multi \d)\b/i;
 function olahProduk(d) {
-  return d.produk.map((p) => {
+  return d.produk.filter((p) => !p.arsip).map((p) => {
     const varian = (p.varian || []).map((v) => ({ nama: v.nama, harga: v.harga || p.harga, coret: v.coret || 0, stok: v.stok || 0, foto: v.foto || "", habis: !!v.habis }));
     return {
       id: String(p.kode), no: p.kode, name: p.nama, category: KATEGORI.includes(p.kategori) ? p.kategori : "Lainnya",
@@ -593,7 +593,7 @@ function ubahQty(kunci, qty) {
   renderKeranjang();
 }
 
-/* ---------- layar sukses: cara bayar, rekening/QRIS, bukti transfer, lacak ---------- */
+/* ---------- layar sukses: cara bayar, rekening, bukti transfer, lacak ---------- */
 function htmlRekening() {
   const rek = (TOKO.rekening || []).filter((r) => r && r.noRek && r.bank);
   const qr = TOKO.qris.gambar && /^\/?[\w./-]+\.(png|jpe?g|webp)$/i.test(TOKO.qris.gambar) ? TOKO.qris.gambar : "";
@@ -614,7 +614,7 @@ function htmlTerkirim() {
     <p><strong>Langkah berikutnya</strong></p>
     <ol>
       <li>Tunggu penjual membalas dengan ongkir dan total bayar.</li>
-      <li>Transfer hanya ke rekening/QRIS resmi atas nama toko:</li>
+      <li>Transfer hanya ke rekening resmi atas nama toko:</li>
     </ol>
     ${htmlRekening()}
     <ol start="3"><li>Kirim foto bukti transfer lewat tombol di bawah, sebutkan kode pesanan.</li></ol>
@@ -628,6 +628,7 @@ function htmlTerkirim() {
 let pemicu = null;
 function bukaLaci() {
   pemicu = document.activeElement;
+  sembunyikanChat();
   $("laci").hidden = false;
   $("halaman").inert = true;
   document.body.classList.add("terkunci");
@@ -639,6 +640,7 @@ function tutupLaci() {
   $("halaman").inert = false;
   document.body.classList.remove("terkunci");
   if (pemicu && pemicu.focus) pemicu.focus();
+  kembalikanChat();
 }
 $("laci").addEventListener("click", (e) => { if (e.target === $("laci")) tutupLaci(); });
 
@@ -648,6 +650,7 @@ function bukaDetail(id, tanpaHash) {
   const p = cariProduk(id);
   if (!p) return;
   pemicuDetail = document.activeElement;
+  sembunyikanChat();
   detailP = p;
   const tersedia = p.varian.map((a, i) => (a.habis ? -1 : i)).filter((i) => i >= 0);
   detailV = tersedia.length === 1 && p.varian.length === 1 ? tersedia[0] : -1;
@@ -667,6 +670,7 @@ function tutupDetail() {
   if ($("laci").hidden) { $("halaman").inert = false; document.body.classList.remove("terkunci"); }
   if (location.hash.startsWith("#p=")) history.replaceState(null, "", location.pathname + location.search);
   if (pemicuDetail && pemicuDetail.focus && $("laci").hidden) pemicuDetail.focus();
+  kembalikanChat();
 }
 $("detail").addEventListener("click", (e) => { if (e.target === $("detail")) tutupDetail(); });
 
@@ -831,6 +835,7 @@ async function kirimWhatsApp() {
 /* ---------- chat asisten AI (butuh server PHP; lihat PANDUAN_HOSTINGER.md) ---------- */
 const chatRiwayat = [];
 let chatSibuk = false;
+let chatBalik = false; /* chat ditutup sementara saat detail/laci dibuka, lalu dibuka lagi */
 function chatTambah(peran, teks) {
   const el = document.createElement("div");
   el.className = "gelembung " + peran;
@@ -846,6 +851,14 @@ function bukaChat() {
     chatTambah("bot", "Halo, saya asisten AI " + TOKO.nama + ". Saya bisa membantu info barang, varian, dan cara pesan. Untuk harga final, stok, dan pembayaran, penjual yang mengonfirmasi. Saya tidak bisa memberi saran medis.");
   }
   $("chat-input").focus();
+}
+function sembunyikanChat() {
+  if ($("chat-panel").hidden) return;
+  chatBalik = true;
+  tutupChat();
+}
+function kembalikanChat() {
+  if (chatBalik && $("detail").hidden && $("laci").hidden) { chatBalik = false; bukaChat(); }
 }
 function tutupChat() { $("chat-panel").hidden = true; $("chat-buka").hidden = !TOKO.chat.endpoint; }
 async function kirimChat(teks) {
@@ -872,7 +885,7 @@ async function kirimChat(teks) {
       kode.forEach((k) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.dataset.detail = k;
+        b.dataset.chatDetail = k;
         b.textContent = "Lihat Kode " + k + ": " + cariProduk(k).name.slice(0, 28);
         wadah.appendChild(b);
       });
@@ -906,6 +919,7 @@ document.body.addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t) return;
   if (t.dataset.tambah) tambah(t.dataset.tambah);
+  else if (t.dataset.chatDetail) bukaDetail(t.dataset.chatDetail);
   else if (t.dataset.detail) bukaDetail(t.dataset.detail);
   else if (t.dataset.love) toggleLove(t.dataset.love);
   else if (t.dataset.varian !== undefined && t.closest("#detail")) { detailV = Number(t.dataset.varian); detailFotoManual = false; isiDetail(); }

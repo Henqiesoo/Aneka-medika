@@ -27,7 +27,9 @@ window.TOKO = {
   facebook: "",
   youtube: "",
 
-  /* ---------- Pembayaran (HANYA rekening/QRIS resmi atas nama toko) ---------- */
+  /* ---------- Pembayaran: transfer bank (owner tidak memakai QRIS) ----------
+     Isi nomor rekening resmi atas nama toko/owner. Bila kosong, pembeli diberi tahu
+     bahwa nomor rekening dikirim penjual lewat WhatsApp resmi. */
   rekening: [
     /* contoh isian (hapus tanda komentar bila sudah ada datanya):
     { bank: "BCA", noRek: "1234567890", atasNama: "NAMA PEMILIK REKENING" },

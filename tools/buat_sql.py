@@ -75,7 +75,7 @@ def main():
              "terjual, terjual_plus, rating, jumlah_ulasan, ulasan, sumber, diambil, ig, fb, yt")
     for p in produk:
         nilai = [p["kode"], p["nama"], p.get("kategori") or "Lainnya", p.get("harga") or 0, p.get("hargaMaks") or 0,
-                 p.get("coret") or 0, p.get("diskon") or "", bool(p.get("habis")), True, berat_p.get(p["kode"]),
+                 p.get("coret") or 0, p.get("diskon") or "", bool(p.get("habis")), not p.get("arsip"), berat_p.get(p["kode"]),
                  j(p.get("foto") or []), j(p.get("tier") or []), p.get("deskripsi") or "", j(p.get("spek") or {}),
                  p.get("terjual") or 0, bool(p.get("terjualPlus")), p.get("rating") or 0, p.get("jumlahUlasan") or 0,
                  j(p.get("ulasan") or []), p.get("sumber") or "", p.get("diambil") or None,

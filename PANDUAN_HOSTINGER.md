@@ -60,7 +60,7 @@ Login salah 5 kali dalam 15 menit akan dikunci sementara.
 
 ## 5. Berat barang dan alamat gudang
 
-Berat 213 barang sudah terisi: dari halaman Tokopedia toko (ANEKA MEDICA 1 dan 2) dan dari owner, 19 Des 2026. 30 barang masih kosong. Dua cara mengisinya:
+Berat 213 barang sudah terisi: dari halaman Tokopedia toko (ANEKA MEDICA 1 dan 2) dan dari owner, 19 Des 2026. 30 barang masih kosong. Ke-30 barang itu diarsipkan: tetap ada di database tetapi tidak tampil di etalase dan tidak disebut asisten AI. Untuk menampilkannya lagi, buka /admin > Barang > filter "Tersembunyi", isi beratnya, lalu centang "Tampil di etalase". Dua cara mengisinya:
 
 - **Sekaligus:** owner mengisi file *Isian berat barang dan alamat gudang - Aneka Medica.xlsx*. Buka sheet **Berat barang** → simpan sebagai CSV (Excel: Save As → CSV; Google Sheets: File → Download → CSV) → admin → **Impor berat** → unggah. Sel berat yang kosong dilewati, jadi bisa diimpor bertahap.
 - **Satu per satu:** admin → **Barang** → klik nama barang → isi berat dan ukuran.
@@ -71,7 +71,7 @@ Alamat gudang diisi di admin → **Gudang**. Berat dan alamat ini nanti dipakai 
 
 - hPanel → **Security** → **SSL**: pasang SSL gratis, lalu nyalakan **Force HTTPS** (atau buka komentar dua baris HTTPS di `.htaccess`).
 - Hapus baris `<meta name="robots" content="noindex, nofollow">` di `index.html` dan `kebijakan.html`.
-- Isi `config.js`: nomor WA resmi, rekening/QRIS, alamat, jam balas, izin.
+- Isi `config.js`: nomor WA resmi, rekening bank (owner tidak memakai QRIS), alamat, jam balas, izin.
 
 ## 7. Tes sebelum tayang
 

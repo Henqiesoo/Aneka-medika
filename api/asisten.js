@@ -54,7 +54,7 @@ async function muatData(asal) {
   ]);
   pr = pr || prWeb;
   if (!pr.trim()) throw new Error("aturan asisten tidak ditemukan");
-  cache = { waktu: Date.now(), produk: d.produk || [], prompt: pr };
+  cache = { waktu: Date.now(), produk: (d.produk || []).filter((p) => !p.arsip), prompt: pr };
   return cache;
 }
 
