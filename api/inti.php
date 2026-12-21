@@ -61,3 +61,27 @@ function jsonKeluar(int $kode, array $isi): void {
     echo json_encode($isi, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
+
+/* ---------- Biteship (ongkir otomatis dan pickup kurir) ---------- */
+function biteshipAktif(): bool {
+    return (bool)preg_match('/^biteship_(test|live)\./', (string)(konfig()['BITESHIP_API_KEY'] ?? ''));
+}
+
+/* Memanggil API Biteship. Balasan: [kode HTTP, isi JSON sebagai array]. Kunci hanya dikirim ke api.biteship.com. */
+function biteship(string $metode, string $jalur, ?array $isi = null): array {
+    $ch = curl_init((string)(konfig()['BITESHIP_BASE'] ?? 'https://api.biteship.com') . $jalur);
+    $opsi = [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_CUSTOMREQUEST => $metode,
+        CURLOPT_HTTPHEADER => ['Authorization: ' . (string)(konfig()['BITESHIP_API_KEY'] ?? ''), 'Content-Type: application/json', 'Accept: application/json'],
+    ];
+    if ($isi !== null) $opsi[CURLOPT_POSTFIELDS] = json_encode($isi, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    curl_setopt_array($ch, $opsi);
+    $teks = curl_exec($ch);
+    $kode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    $json = is_string($teks) ? json_decode($teks, true) : null;
+    return [$kode, is_array($json) ? $json : []];
+}

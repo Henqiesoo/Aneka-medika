@@ -11,6 +11,7 @@ DROP TABLE IF EXISTS produk;
 DROP TABLE IF EXISTS pengaturan;
 DROP TABLE IF EXISTS nomor_urut;
 DROP TABLE IF EXISTS batas_akses;
+DROP TABLE IF EXISTS ongkir_kutip;
 
 CREATE TABLE produk (
   id             INT UNSIGNED NOT NULL,              -- sama dengan "Kode" yang tampil di situs
@@ -73,6 +74,8 @@ CREATE TABLE pesanan (
   kota             VARCHAR(100) NOT NULL,
   kode_pos         CHAR(5)      NOT NULL,
   kurir            VARCHAR(40)  NOT NULL,
+  kurir_kode       VARCHAR(30)  NOT NULL DEFAULT '',  -- kode Biteship, mis. jne; kosong bila ongkir manual
+  layanan_kode     VARCHAR(30)  NOT NULL DEFAULT '',  -- kode layanan Biteship, mis. reg
   catatan          TEXT         NULL,
   perlu_invoice    TINYINT(1)   NOT NULL DEFAULT 0,
   nama_invoice     VARCHAR(150) NOT NULL DEFAULT '',
@@ -82,6 +85,7 @@ CREATE TABLE pesanan (
   ongkir           INT UNSIGNED NULL,
   total_berat_gram INT UNSIGNED NULL,                 -- NULL bila ada barang yang beratnya belum diisi
   resi             VARCHAR(60)  NOT NULL DEFAULT '',
+  biteship_id      VARCHAR(60)  NOT NULL DEFAULT '',  -- id order Biteship setelah pickup diminta
   catatan_admin    TEXT         NULL,
   ip_hash          CHAR(64)     NOT NULL DEFAULT '',
   dibuat           DATETIME     NOT NULL,
@@ -123,6 +127,20 @@ CREATE TABLE batas_akses (
   kunci  VARCHAR(80)  NOT NULL,
   waktu  INT UNSIGNED NOT NULL,
   KEY idx_kunci (kunci, waktu)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ongkir yang sudah dihitung Biteship untuk pembeli; dicek ulang saat pesanan dicatat
+CREATE TABLE ongkir_kutip (
+  id             CHAR(32)     NOT NULL,
+  kode_pos       CHAR(5)      NOT NULL,
+  berat_gram     INT UNSIGNED NOT NULL,
+  kurir_kode     VARCHAR(30)  NOT NULL,
+  layanan_kode   VARCHAR(30)  NOT NULL,
+  label          VARCHAR(120) NOT NULL,
+  harga          INT UNSIGNED NOT NULL,
+  waktu          INT UNSIGNED NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_waktu (waktu)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Alamat gudang/pengirim: diisi lewat admin (menu Pengaturan) setelah data dari owner masuk.

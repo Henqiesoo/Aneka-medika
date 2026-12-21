@@ -93,3 +93,26 @@ Isi `GEMINI_API_KEY` atau `ANTHROPIC_API_KEY` di `secrets/config.php`. Atur angg
 - Setelah toko berjalan, database adalah sumber data. `tools/bangun_data.py` dan `data/produk.json` hanya untuk staging (Vercel/Netlify) dan cadangan bila database mati; perubahan di admin tidak kembali ke file JSON.
 - `config.js` → `database: "auto"`: di Hostinger memakai database, di `*.vercel.app` / `*.netlify.app` / localhost tetap memakai JSON.
 - Belum ada di admin: menambah barang baru dan menambah/menghapus varian (sementara lewat phpMyAdmin).
+
+## Ongkir otomatis dan pickup kurir (Biteship)
+
+Tanpa kunci Biteship, situs tetap berjalan seperti biasa: ongkir dikonfirmasi penjual lewat WhatsApp.
+
+Setelah kunci diisi:
+- Pembeli mengisi kode pos, menekan **Cek ongkir**, lalu memilih kurir. Harga dihitung server dari berat barang
+  di database dan alamat gudang (menu Gudang di admin), lalu disimpan sebagai kutipan selama 2 jam.
+  Pesan WhatsApp sudah berisi ongkir dan total bayar.
+- Barang yang beratnya belum diisi, atau kode pos yang tidak terlayani, otomatis kembali ke cara lama.
+- Di admin, pesanan dengan status **Sudah dibayar** punya tombol **Pesan kurir (pickup)**. Tombol ini membuat
+  resi dan meminta kurir datang ke gudang. Ongkir dipotong dari saldo Biteship. Isi dulu nama pengirim dan
+  nomor HP pengirim di menu Gudang.
+
+Pemasangan:
+1. Jalankan `sql/migrasi-002-biteship.sql` sekali di phpMyAdmin (database yang sudah berjalan).
+2. Unggah `api/inti.php`, `api/keranjang.php`, `api/ongkir.php`, `api/pesanan.php`, `admin/pesanan.php`, `app.js`, `index.html`.
+3. Tambahkan dua baris ini ke `secrets/config.php` (lihat `secrets/config.contoh.php`):
+   `'BITESHIP_API_KEY' => 'biteship_test.…',` dan `'BITESHIP_KURIR' => 'jne,jnt,sicepat,anteraja,pos,tiki',`
+4. Uji dulu dengan kunci **biteship_test.** (mode uji: resi palsu, kurir tidak datang). Setelah lolos, minta
+   aktivasi Order API di dashboard Biteship, lalu ganti ke kunci **biteship_live.**
+5. Kalau cek ongkir selalu gagal, coba kurangi daftar `BITESHIP_KURIR`; kode kurir yang tidak dikenal Biteship bisa
+   membuat permintaan ditolak.

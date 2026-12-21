@@ -6,6 +6,7 @@ declare(strict_types=1);
  * Balasan: kode pesanan berurutan (AM-yymmdd-0001) dan rincian yang dipakai untuk teks WhatsApp.
  */
 require __DIR__ . '/inti.php';
+require __DIR__ . '/keranjang.php';
 
 header('Cache-Control: no-store');
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') jsonKeluar(405, ['error' => 'metode']);
@@ -56,50 +57,21 @@ try {
         jsonKeluar(429, ['error' => 'terlalu banyak pesanan, coba lagi nanti']);
     }
 
-    $ids = array_values(array_unique(array_map(fn($b) => (int)($b['id'] ?? 0), $baris)));
-    $tanda = implode(',', array_fill(0, count($ids), '?'));
-    $q = $pdo->prepare("SELECT id, nama, harga, habis, aktif, berat_gram FROM produk WHERE id IN ($tanda)");
-    $q->execute($ids);
-    $produk = [];
-    foreach ($q as $p) $produk[(int)$p['id']] = $p;
-    $q = $pdo->prepare("SELECT produk_id, nama, harga, habis, berat_gram FROM produk_varian WHERE produk_id IN ($tanda)");
-    $q->execute($ids);
-    $varian = [];
-    foreach ($q as $v) $varian[(int)$v['produk_id']][$v['nama']] = $v;
+    [$item, $subtotal, $totalBerat] = hitungKeranjang($baris);
 
-    $item = [];
-    $gabung = [];
-    foreach ($baris as $b) {
-        $id = (int)($b['id'] ?? 0);
-        $namaV = mb_substr(trim((string)($b['v'] ?? '')), 0, 150);
-        $qty = (int)($b['qty'] ?? 0);
-        $p = $produk[$id] ?? null;
-        if (!$p || !$p['aktif'] || $qty < 1 || $qty > 99) jsonKeluar(422, ['error' => 'barang tidak tersedia', 'kode' => $id]);
-        if ($p['habis']) jsonKeluar(409, ['error' => 'stok habis', 'kode' => $id]);
-        $harga = (int)$p['harga'];
-        $berat = $p['berat_gram'] === null ? null : (int)$p['berat_gram'];
-        if (!empty($varian[$id])) {
-            $v = $varian[$id][$namaV] ?? null;
-            if (!$v) jsonKeluar(422, ['error' => 'varian tidak dikenal', 'kode' => $id]);
-            if ($v['habis']) jsonKeluar(409, ['error' => 'varian habis', 'kode' => $id, 'varian' => $namaV]);
-            if ($v['harga'] !== null) $harga = (int)$v['harga'];
-            if ($v['berat_gram'] !== null) $berat = (int)$v['berat_gram'];
-        } else {
-            $namaV = '';
+    /* Ongkir Biteship yang dipilih pembeli: harus kutipan dari server untuk kode pos dan berat yang sama, paling lama 2 jam. */
+    $ongkir = null; $kurirKode = ''; $layananKode = '';
+    $kutip = preg_replace('/[^a-f0-9]/', '', (string)($in['kutip'] ?? ''));
+    if ($kutip !== '') {
+        $q = $pdo->prepare('SELECT * FROM ongkir_kutip WHERE id = ? AND waktu > ?');
+        $q->execute([$kutip, time() - 7200]);
+        $k = $q->fetch();
+        if (!$k || $k['kode_pos'] !== $data['pos'] || (int)$k['berat_gram'] !== (int)$totalBerat) {
+            jsonKeluar(409, ['error' => 'ongkir berubah', 'ongkir' => 'ulang']);
         }
-        $kunci = $id . '|' . $namaV;
-        if (isset($gabung[$kunci])) { $item[$gabung[$kunci]]['qty'] = min(99, $item[$gabung[$kunci]]['qty'] + $qty); continue; }
-        $gabung[$kunci] = count($item);
-        $item[] = ['id' => $id, 'nama' => $p['nama'], 'varian' => $namaV, 'harga' => $harga, 'qty' => $qty, 'berat' => $berat];
+        $ongkir = (int)$k['harga']; $kurirKode = $k['kurir_kode']; $layananKode = $k['layanan_kode'];
+        $data['kurir'] = mb_substr($k['label'], 0, 40);
     }
-
-    $subtotal = 0;
-    $totalBerat = 0;
-    foreach ($item as $i) {
-        $subtotal += $i['harga'] * $i['qty'];
-        $totalBerat = ($totalBerat === null || $i['berat'] === null) ? null : $totalBerat + $i['berat'] * $i['qty'];
-    }
-    if ($totalBerat !== null) $totalBerat += (int)(pengaturan()['berat_kemasan_gram'] ?? 0);
 
     $pdo->beginTransaction();
     $hari = date('Y-m-d');
@@ -108,12 +80,12 @@ try {
     $urut = (int)$pdo->query('SELECT LAST_INSERT_ID()')->fetchColumn();
     $kode = 'AM-' . date('ymd') . '-' . str_pad((string)$urut, 4, '0', STR_PAD_LEFT);
 
-    $pdo->prepare('INSERT INTO pesanan (kode, nama_penerima, telepon, alamat, kecamatan, kota, kode_pos, kurir, catatan,
-                   perlu_invoice, nama_invoice, kode_voucher, subtotal, total_berat_gram, ip_hash, dibuat)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())')
+    $pdo->prepare('INSERT INTO pesanan (kode, nama_penerima, telepon, alamat, kecamatan, kota, kode_pos, kurir, kurir_kode, layanan_kode,
+                   catatan, perlu_invoice, nama_invoice, kode_voucher, subtotal, ongkir, total_berat_gram, ip_hash, dibuat)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())')
         ->execute([$kode, $data['nama'], $data['telepon'], $data['alamat'], $data['kecamatan'], $data['kota'], $data['pos'],
-                   $data['kurir'], $data['catatan'], $data['invoice'] ? 1 : 0, $data['invoice'] ? $data['namaInvoice'] : '',
-                   $data['voucher'], $subtotal, $totalBerat, $ip]);
+                   $data['kurir'], $kurirKode, $layananKode, $data['catatan'], $data['invoice'] ? 1 : 0,
+                   $data['invoice'] ? $data['namaInvoice'] : '', $data['voucher'], $subtotal, $ongkir, $totalBerat, $ip]);
     $idPesanan = (int)$pdo->lastInsertId();
     $simpanItem = $pdo->prepare('INSERT INTO pesanan_item (pesanan_id, produk_id, nama_produk, varian, harga, qty, berat_gram) VALUES (?, ?, ?, ?, ?, ?, ?)');
     foreach ($item as $i) $simpanItem->execute([$idPesanan, $i['id'], $i['nama'], $i['varian'], $i['harga'], $i['qty'], $i['berat']]);
@@ -127,5 +99,7 @@ try {
 jsonKeluar(201, [
     'kode' => $kode,
     'subtotal' => $subtotal,
+    'ongkir' => $ongkir,
+    'kurir' => $data['kurir'],
     'item' => array_map(fn($i) => ['id' => $i['id'], 'nama' => $i['nama'], 'varian' => $i['varian'], 'harga' => $i['harga'], 'qty' => $i['qty']], $item),
 ]);

@@ -317,6 +317,12 @@
   .baris .hapus { width: auto; padding: 0 12px; border-radius: 99px; font-size: 13px; color: var(--primary); }
   .aman { background: #eaf1fb; border: 1px solid #c4d6ee; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 12px 0 0; }
   .terkirim ol { margin: 4px 0 8px; padding-left: 20px; }
+  #blok-ongkir { margin: 0 0 12px; }
+  #cek-ongkir { width: 100%; }
+  .opsi-ongkir { display: flex; gap: 10px; align-items: center; background: white; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; font-weight: 400; }
+  .opsi-ongkir input { width: auto; min-height: 0; margin: 0; }
+  .opsi-ongkir span { flex: 1; }
+  .opsi-ongkir strong { white-space: nowrap; }
   .rekening { background: white; border: 1px solid #b6dcc0; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
   .rekening p { margin: 4px 0; }
   .salin { margin-left: 8px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 99px; background: white; font-size: 12px; }
@@ -424,9 +430,14 @@
         <label for="kota">Kota/Kabupaten<input id="kota" autocomplete="address-level2"></label>
         <label for="pos">Kode pos<input id="pos" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label>
       </div>
-      <label for="kurir">Ekspedisi
+      <label for="kurir" id="label-kurir">Ekspedisi
         <select id="kurir"></select>
       </label>
+      <div id="blok-ongkir" hidden>
+        <button type="button" class="tombol-ghost" id="cek-ongkir">Cek ongkir</button>
+        <div id="pilihan-ongkir" role="radiogroup" aria-label="Pilih layanan kurir"></div>
+        <p class="kecil" id="status-ongkir" aria-live="polite"></p>
+      </div>
       <div id="blok-invoice" hidden>
         <label class="centang" for="invoice"><input type="checkbox" id="invoice"> Perlu invoice</label>
         <label for="nama-invoice" id="label-nama-invoice" hidden>Nama untuk invoice<input id="nama-invoice"></label>

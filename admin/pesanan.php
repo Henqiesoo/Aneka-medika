@@ -8,6 +8,7 @@ $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     cekCsrf();
+    if (($_POST['aksi'] ?? '') === 'pickup') { mintaPickup($pdo, $id); header('Location: pesanan.php?id=' . $id); exit; }
     $status = array_key_exists($_POST['status'] ?? '', STATUS) ? $_POST['status'] : 'baru';
     $pdo->prepare('UPDATE pesanan SET status = ?, ongkir = ?, potongan = ?, resi = ?, catatan_admin = ? WHERE id = ?')
         ->execute([$status, angkaAtauNull($_POST['ongkir'] ?? ''), (int)angkaAtauNull($_POST['potongan'] ?? ''),
@@ -15,6 +16,49 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     pesanKilat('Pesanan disimpan.');
     header('Location: pesanan.php?id=' . $id);
     exit;
+}
+
+/* Pesan kurir lewat Biteship untuk satu pesanan: membuat resi dan meminta kurir datang ke gudang (memotong saldo Biteship). */
+function mintaPickup(PDO $pdo, int $id): void {
+    $q = $pdo->prepare('SELECT * FROM pesanan WHERE id = ?');
+    $q->execute([$id]);
+    $p = $q->fetch();
+    if (!$p) { pesanKilat('Pesanan tidak ditemukan.'); return; }
+    if (!biteshipAktif()) { pesanKilat('Kunci Biteship belum diisi di secrets/config.php.'); return; }
+    if ($p['biteship_id'] !== '') { pesanKilat('Kurir untuk pesanan ini sudah dipesan.'); return; }
+    if ($p['kurir_kode'] === '' || $p['layanan_kode'] === '') { pesanKilat('Pesanan ini tidak memakai ongkir otomatis. Kirim manual seperti biasa.'); return; }
+    if (!in_array($p['status'], ['dibayar', 'dikemas'], true)) { pesanKilat('Ubah status ke "Sudah dibayar" dulu setelah dana masuk.'); return; }
+    if ($p['total_berat_gram'] === null) { pesanKilat('Berat kirim belum lengkap.'); return; }
+    $g = pengaturan();
+    foreach (['gudang_nama_pengirim' => 'nama pengirim', 'gudang_telepon' => 'nomor HP pengirim', 'gudang_alamat' => 'alamat gudang', 'gudang_kode_pos' => 'kode pos gudang'] as $k => $nama) {
+        if (trim((string)($g[$k] ?? '')) === '') { pesanKilat('Isi ' . $nama . ' di menu Gudang dulu.'); return; }
+    }
+    $alamatAsal = implode(', ', array_filter([$g['gudang_alamat'], $g['gudang_kelurahan'] ?? '', $g['gudang_kecamatan'] ?? '', $g['gudang_kota'] ?? '', $g['gudang_provinsi'] ?? '']));
+    [$kode, $hasil] = biteship('POST', '/v1/orders', [
+        'origin_contact_name' => $g['gudang_nama_pengirim'],
+        'origin_contact_phone' => $g['gudang_telepon'],
+        'origin_address' => $alamatAsal,
+        'origin_postal_code' => (int)$g['gudang_kode_pos'],
+        'origin_note' => mb_substr((string)($g['gudang_titik_peta'] ?? ''), 0, 200),
+        'destination_contact_name' => $p['nama_penerima'],
+        'destination_contact_phone' => $p['telepon'],
+        'destination_address' => $p['alamat'] . ', Kec. ' . $p['kecamatan'] . ', ' . $p['kota'],
+        'destination_postal_code' => (int)$p['kode_pos'],
+        'destination_note' => mb_substr((string)($p['catatan'] ?? ''), 0, 200),
+        'courier_company' => $p['kurir_kode'],
+        'courier_type' => $p['layanan_kode'],
+        'delivery_type' => 'now',
+        'reference_id' => $p['kode'],
+        'items' => [['name' => 'Paket ' . $p['kode'], 'value' => max(1, (int)$p['subtotal']), 'quantity' => 1, 'weight' => (int)$p['total_berat_gram']]],
+    ]);
+    if ($kode !== 200 || empty($hasil['id'])) {
+        pesanKilat('Biteship menolak: ' . mb_substr((string)($hasil['error'] ?? ('HTTP ' . $kode)), 0, 200));
+        return;
+    }
+    $resi = mb_substr((string)($hasil['courier']['waybill_id'] ?? ''), 0, 60);
+    $pdo->prepare("UPDATE pesanan SET biteship_id = ?, resi = ?, status = 'dikemas' WHERE id = ?")
+        ->execute([mb_substr((string)$hasil['id'], 0, 60), $resi, $id]);
+    pesanKilat('Kurir sudah dipesan' . ($resi !== '' ? ', resi ' . $resi : '') . '. Siapkan paketnya untuk diambil.');
 }
 
 $q = $pdo->prepare('SELECT * FROM pesanan WHERE id = ?');
@@ -71,4 +115,23 @@ kepala('Pesanan ' . $p['kode'], 'index.php');
   <label>Catatan admin (tidak terlihat pembeli) <textarea name="catatan_admin" rows="3"><?= e($p['catatan_admin']) ?></textarea></label>
   <button type="submit">Simpan</button>
 </form>
+
+<?php if ($p['kurir_kode'] !== ''): ?>
+<section class="panel">
+  <h2>Kurir Biteship</h2>
+  <p>Layanan pilihan pembeli: <strong><?= e($p['kurir']) ?></strong><?= $p['ongkir'] !== null ? ' · ongkir ' . rp($p['ongkir']) : '' ?></p>
+  <?php if ($p['biteship_id'] !== ''): ?>
+    <p>Kurir sudah dipesan. Resi: <strong><?= e($p['resi'] ?: 'menunggu dari kurir') ?></strong></p>
+  <?php elseif (!biteshipAktif()): ?>
+    <p class="kecil">Kunci Biteship belum diisi, jadi kurir dipesan manual.</p>
+  <?php else: ?>
+    <?php if (str_starts_with((string)(konfig()['BITESHIP_API_KEY'] ?? ''), 'biteship_test.')): ?><p class="kecil">Mode uji: resi palsu dan kurir tidak datang.</p><?php endif ?>
+    <form method="post" onsubmit="return confirm('Pesan kurir sekarang? Ongkir dipotong dari saldo Biteship dan kurir datang ke gudang.')">
+      <?= kolomCsrf() ?><input type="hidden" name="id" value="<?= (int)$p['id'] ?>"><input type="hidden" name="aksi" value="pickup">
+      <button type="submit">Pesan kurir (pickup)</button>
+      <span class="kecil">Hanya setelah dana masuk dan paket siap.</span>
+    </form>
+  <?php endif ?>
+</section>
+<?php endif ?>
 <?php kaki();

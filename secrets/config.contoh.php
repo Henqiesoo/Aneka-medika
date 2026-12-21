@@ -17,6 +17,12 @@ return [
     // Alamat situs resmi, tanpa garis miring di akhir. Pesanan dan chat dari alamat lain ditolak.
     'ALLOWED_ORIGIN'    => 'https://anekamedica.id',
 
+    // Ongkir otomatis Biteship (opsional). Kosong = ongkir dikonfirmasi penjual lewat WhatsApp seperti biasa.
+    // Kunci dibuat di dashboard Biteship: menu Integration > API Key. Awalan biteship_test. untuk uji coba,
+    // biteship_live. untuk sungguhan (order sungguhan memotong saldo Biteship).
+    'BITESHIP_API_KEY'  => '',
+    'BITESHIP_KURIR'    => 'jne,jnt,sicepat,anteraja,pos,tiki',   // kode kurir Biteship, dipisah koma
+
     // Chat asisten AI (opsional)
     'AI_PROVIDER'       => 'gemini',                 // 'gemini' atau 'anthropic'
     'GEMINI_API_KEY'    => '',                       // dari Google AI Studio (isi di server saja)
