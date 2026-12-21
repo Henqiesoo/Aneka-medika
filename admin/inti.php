@@ -65,7 +65,7 @@ function desimalAtauNull($v): ?float {
 }
 
 function kepala(string $judul, string $aktif = ''): void {
-    $menu = ['index.php' => 'Pesanan', 'produk.php' => 'Barang', 'impor-berat.php' => 'Impor berat', 'pengaturan.php' => 'Gudang'];
+    $menu = ['index.php' => 'Pesanan', 'produk.php' => 'Barang', 'impor-berat.php' => 'Impor berat', 'pengaturan.php' => 'Gudang & rekening'];
     echo '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow"><title>' . e($judul) . ' · Admin Aneka Medica</title>'
         . '<link rel="stylesheet" href="gaya.css"></head><body><header class="atas"><a class="merek" href="index.php">Aneka Medica · admin</a><nav>';

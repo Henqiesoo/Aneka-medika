@@ -639,6 +639,9 @@ async function cekOngkir() {
   renderKeranjang();
 }
 if (PAKAI_DB) {
+  fetch("/api/toko.php", { cache: "no-store" }).then((r) => r.json()).then((j) => {
+    if (Array.isArray(j.rekening) && j.rekening.length) { TOKO.rekening = j.rekening; if (terkirim) renderKeranjang(); }
+  }).catch(() => {});
   fetch("/api/ongkir.php", { cache: "no-store" }).then((r) => r.json()).then((j) => { ongkirAktif = !!j.aktif; renderKeranjang(); }).catch(() => {});
 }
 document.addEventListener("change", (e) => {
@@ -668,7 +671,7 @@ function htmlTerkirim() {
     <p><strong>Langkah berikutnya</strong></p>
     <ol>
       <li>${t.ongkir ? "Kirim pesan yang sudah terisi di WhatsApp, lalu tunggu penjual mengonfirmasi stok." : "Tunggu penjual membalas dengan ongkir dan total bayar."}</li>
-      <li>Transfer hanya ke rekening resmi atas nama toko:</li>
+      <li>Transfer hanya ke rekening resmi toko berikut:</li>
     </ol>
     ${htmlRekening()}
     <ol start="3"><li>Kirim foto bukti transfer lewat tombol di bawah, sebutkan kode pesanan.</li></ol>
@@ -890,7 +893,7 @@ async function kirimWhatsApp() {
     TOKO.layaniInvoice && draft.invoice ? "Invoice: ya, atas nama " + draft.invoiceName.trim() : null,
     draft.note.trim() ? "Catatan: " + draft.note.trim() : null,
     "",
-    ongkirFix ? "Mohon kirim nomor rekening untuk transfer. Setelah transfer, saya kirim foto bukti transfer di chat ini."
+    ongkirFix ? ((TOKO.rekening || []).length ? "Mohon konfirmasi stok. Setelah transfer ke rekening yang tertera di web, saya kirim foto bukti transfer di chat ini." : "Mohon kirim nomor rekening untuk transfer. Setelah transfer, saya kirim foto bukti transfer di chat ini.")
       : "Mohon info ongkir dan total bayar. Setelah transfer, saya kirim foto bukti transfer di chat ini."
   ].filter((b) => b !== null).join("\n");
   if (tab) { tab.opener = null; tab.location.href = waLink(teks); }
