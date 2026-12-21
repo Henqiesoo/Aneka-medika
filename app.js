@@ -164,7 +164,7 @@ function fmtTanggal(t) {
 }
 function sosial(p) {
   const bagian = [];
-  if (p.rating) bagian.push(`<span class="bintang">★ ${fmtRating(p.rating)}</span>${p.ulasan ? ` (${p.ulasan} ulasan)` : ""}`);
+  if (p.rating && TOKO.tampilRatingBarang) bagian.push(`<span class="bintang">★ ${fmtRating(p.rating)}</span>${p.ulasan ? ` (${p.ulasan} ulasan)` : ""}`);
   const t = fmtTerjual(p.terjual, p.terjualPlus);
   if (t) bagian.push("Terjual " + t);
   /* angka terjual, rating, dan ulasan berasal dari toko Shopee Aneka Medica, diambil pada tanggal di detail barang */
@@ -431,7 +431,7 @@ function urutkan(list, mode) {
   const akhirHabis = (a, b) => Number(a.habis) - Number(b.habis);
   const cmp = {
     terlaris: (a, b) => b.terjual - a.terjual || b.rating - a.rating,
-    rating: (a, b) => b.rating - a.rating || b.ulasan - a.ulasan,
+    rating: (a, b) => b.rating - a.rating || b.ulasan - a.ulasan, /* hanya bila tampilRatingBarang */
     termurah: (a, b) => a.price - b.price,
     termahal: (a, b) => b.price - a.price,
     kode: (a, b) => a.no - b.no
@@ -985,6 +985,7 @@ $("cari").addEventListener("input", (e) => {
   query = e.target.value; batasDatar = 24;
   clearTimeout(tundaCari); tundaCari = setTimeout(renderEtalase, 120);
 });
+if (!TOKO.tampilRatingBarang) { const o = $("urut").querySelector('option[value="rating"]'); if (o) o.remove(); }
 $("urut").addEventListener("change", (e) => { urut = e.target.value; batasDatar = 24; renderEtalase(); });
 $("hmin").addEventListener("change", (e) => { hargaMin = Number(String(e.target.value).replace(/\D/g, "")) || 0; renderEtalase(); });
 $("hmaks").addEventListener("change", (e) => { hargaMaks = Number(String(e.target.value).replace(/\D/g, "")) || 0; renderEtalase(); });

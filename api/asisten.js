@@ -35,7 +35,8 @@ function bangunKonteks(produk, pertanyaan) {
     const sp = p.spek || {};
     if (sp.merek) b.push("Merek: " + sp.merek);
     if (sp.asal) b.push("Asal: " + sp.asal);
-    if (p.rating) b.push(`Rating di Shopee: ${p.rating} dari ${p.jumlahUlasan || 0} ulasan`);
+    /* rating per barang tidak diberikan ke AI: di etalase juga disembunyikan (21 Des 2026) */
+    if (false && p.rating) b.push(`Rating di Shopee: ${p.rating} dari ${p.jumlahUlasan || 0} ulasan`);
     if (p.terjual) b.push(`Terjual di Shopee: ${p.terjual}${p.terjualPlus ? "+" : ""}`);
     if (p.deskripsi) b.push("Deskripsi penjual: " + p.deskripsi.slice(0, 700).replace(/\s+/g, " "));
     return b.join("\n");

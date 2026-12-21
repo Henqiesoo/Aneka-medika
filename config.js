@@ -15,7 +15,8 @@ window.TOKO = {
   alamat: "",                    // alamat lengkap toko
   jamBalas: "",                  // contoh: "Senin–Sabtu 08.00–17.00 WIB"
   izinToko: "",                  // NIB / izin PAK / izin toko alat kesehatan
-  rating: "4,9 di Shopee",       // rating toko di Shopee (dari Ko, 21 Des 2026); rating per barang tetap angka asli Shopee
+  rating: "4,9 di Shopee",       // rating toko di Shopee (dari Ko, 21 Des 2026)
+  tampilRatingBarang: false,     // false = bintang per barang disembunyikan (data tetap disimpan); true = tampilkan lagi
 
   /* ---------- WhatsApp ---------- */
   /* Format 62xxxxxxxxxx: tanpa +, tanpa spasi, tanpa 0 di depan.

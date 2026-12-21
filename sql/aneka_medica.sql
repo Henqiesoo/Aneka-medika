@@ -723,7 +723,7 @@ INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, ha
   (185, 2, 'L', 310000, NULL, 91, 0, '', NULL),
   (185, 3, 'XL', 310000, NULL, 93, 0, '', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
-  (188, 0, 'Cream', 300000, NULL, 932, 0, '', NULL),
+  (188, 0, 'Cream', 300000, NULL, 932, 0, 't:VqbcmM/2022/11/17/1f4b74ed-1fb7-43a6-8aad-fa350439af80.jpg.webp', NULL),
   (188, 1, 'Apex', 500000, NULL, 9697, 0, 't:VqbcmM/2022/11/16/26cb7c12-ab5d-456d-b9d4-3cee0552afd4.jpg.webp', NULL),
   (188, 2, 'Biru', 500000, NULL, 9697, 0, 't:VqbcmM/2022/11/16/1dceb1c5-75c3-40d3-8507-6446e7126a61.jpg.webp', NULL);
 INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES
