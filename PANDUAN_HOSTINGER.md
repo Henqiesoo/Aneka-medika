@@ -122,3 +122,5 @@ Pemasangan:
 - Harga grosir diubah di `/admin` > Barang > pilih barang: satu tingkat per baris, contoh `1000 = 3400`. Hanya untuk barang tanpa varian. Barang dengan harga grosir bisa dipesan sampai 10.000 pcs, barang lain sampai 999 pcs.
 - Database yang sudah hidup sebelum 22 Des 2026 perlu `sql/migrasi-004-grosir.sql` sekali saja.
 - Data awal: `data/grosir.csv` dan `data/izin_edar.csv` (nomor dari deskripsi barang di toko Shopee, belum dicocokkan dengan data Kemenkes).
+
+Setiap kali `app.js` diganti di server, naikkan juga angka `?v=` pada baris `<script src="/app.js?v=...">` di `index.html`, supaya browser pembeli tidak memakai versi lama.
