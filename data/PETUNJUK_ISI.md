@@ -9,6 +9,7 @@ Aturan utama: **yang kosong dibiarkan kosong.** Jangan mengarang angka terjual, 
 | Nomor WA, alamat, jam balas, IG/FB/YT toko, rekening, QRIS, voucher, nomor izin edar, kebijakan retur/garansi, chat AI | `config.js` | Satu-satunya file untuk data toko. Isian kosong = tidak tampil. |
 | Link video IG/FB/YT per barang, sembunyikan barang | `data/tambahan.csv` | Satu baris per barang. Lihat bawah. |
 | Harga, varian, terjual, rating, ulasan, foto dari Shopee | `aneka-medica-210.json` (ekspor Shopee) | Lalu jalankan `python3 tools/bangun_data.py`. |
+| Label pilihan varian, nama dan urutan varian | `data/varian_rapi.csv` | Kolom `varian`: `lama=baru|lama=baru`, urutan tulis = urutan tampil. |
 | Barang lama yang tidak ada di Shopee | `produk.csv` | Hanya dipakai untuk barang yang belum cocok dengan Shopee. |
 
 Setelah mengubah `aneka-medica-210.json`, `produk.csv`, atau `data/tambahan.csv`, jalankan:

@@ -5,6 +5,7 @@
   2. produk.csv              daftar lama (HANYA barang yang tidak ada di ekspor Shopee yang dipakai apa adanya;
                              barang yang sudah cocok dipakai fotonya/varian-warnanya)
   3. data/tambahan.csv       isian manual Ko: link video IG/FB/YT, ganti nama, sembunyikan barang, dst.
+  4. data/varian_rapi.csv    rapikan varian: label pilihan (tier), nama dan urutan varian ("lama=baru|lama=baru").
 
 Pemakaian (dari folder repo):   python3 tools/bangun_data.py
 Hanya memakai pustaka standar Python. Tidak menghapus apa pun; hanya menulis data/produk.json
@@ -24,6 +25,7 @@ KODE = ROOT / "data" / "kode_produk.json"
 KELUAR = ROOT / "data" / "produk.json"
 BERAT = ROOT / "data" / "berat.csv"
 FOTO_VARIAN = ROOT / "data" / "foto_varian.csv"
+VARIAN_RAPI = ROOT / "data" / "varian_rapi.csv"
 
 KATEGORI = ["Stetoskop", "Alat ukur", "Lab & reagen", "Alat bantu", "P3K & luka", "Lainnya"]
 MAKS_HARGA = 50_000_000  # angka di atas ini dianggap salah baca (mis. "Rp710.000.740.000")
@@ -268,6 +270,26 @@ def main():
             f = foto_varian.get((it["kode"], v["nama"].strip().lower()))
             if f and not v.get("foto"):
                 v["foto"] = f
+    # rapikan varian (data/varian_rapi.csv): label pilihan, nama dan urutan; varian yang tidak disebut tetap di belakang
+    for r in baca_csv(VARIAN_RAPI):
+        if not str(r.get("kode", "")).strip().isdigit():
+            continue
+        it = next((x for x in hasil if x["kode"] == int(r["kode"])), None)
+        if not it:
+            continue
+        if (r.get("tier") or "").strip():
+            it["tier"] = [(r.get("tier") or "").strip()]
+        urut = []
+        for pasang in (r.get("varian") or "").split("|"):
+            if "=" not in pasang:
+                continue
+            lama, baru = (x.strip() for x in pasang.split("=", 1))
+            v = next((v for v in it.get("varian") or [] if v["nama"].strip().lower() == lama.lower()), None)
+            if v and v not in urut:
+                v["nama"] = baru
+                urut.append(v)
+        if urut:
+            it["varian"] = urut + [v for v in it["varian"] if v not in urut]
     keluar = []
     for it in hasil:
         t = tambahan.get(str(it["kode"]), {})
