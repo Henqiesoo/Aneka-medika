@@ -115,7 +115,7 @@ function simpan() {
 const HASIL_TES = /\b(hiv|syphilis|sifilis|hcg|hbsag|hbsab|hcv|hav|typoid|tifoid|dengue|ns1|narkoba|amp|mop|thc|met|coc|bzo|monotes|rapid test|multi drug|multi \d)\b/i;
 function olahProduk(d) {
   return d.produk.filter((p) => !p.arsip).map((p) => {
-    const varian = (p.varian || []).map((v) => ({ nama: v.nama, harga: v.harga || p.harga, coret: v.coret || 0, stok: v.stok || 0, foto: v.foto || "", habis: !!v.habis }));
+    const varian = (p.varian || []).filter((v) => !v.arsip).map((v) => ({ nama: v.nama, harga: v.harga || p.harga, coret: v.coret || 0, stok: v.stok || 0, foto: v.foto || "", habis: !!v.habis }));
     return {
       id: String(p.kode), no: p.kode, name: p.nama, category: KATEGORI.includes(p.kategori) ? p.kategori : "Lainnya",
       price: p.harga, priceMax: p.hargaMaks || 0, coret: p.coret || 0, diskon: p.diskon || "", habis: !!p.habis,

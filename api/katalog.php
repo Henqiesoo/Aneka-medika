@@ -47,7 +47,7 @@ function bangunKonteks(string $dataFile, string $pertanyaan, int $maksDetail = 1
         $baris = ['KODE ' . $p['kode'] . ': ' . $p['nama'], 'Kategori: ' . $p['kategori']];
         $baris[] = 'Harga: ' . rp((int)$p['harga']) . (!empty($p['hargaMaks']) ? ' sampai ' . rp((int)$p['hargaMaks']) : '') . (!empty($p['habis']) ? ' (STOK HABIS)' : '');
         if (!empty($p['varian'])) {
-            $v = array_map(fn($x) => $x['nama'] . (isset($x['harga']) ? ' ' . rp((int)$x['harga']) : '') . (!empty($x['habis']) ? ' (habis)' : ''), array_slice($p['varian'], 0, 20));
+            $v = array_map(fn($x) => $x['nama'] . (isset($x['harga']) ? ' ' . rp((int)$x['harga']) : '') . (!empty($x['habis']) ? ' (habis)' : ''), array_slice(array_values(array_filter($p['varian'], fn($x) => empty($x['arsip']))), 0, 20));
             $baris[] = 'Varian: ' . implode('; ', $v);
         }
         foreach (['merek' => 'Merek', 'asal' => 'Asal', 'dari' => 'Dikirim dari'] as $k => $label) if (!empty($p['spek'][$k])) $baris[] = $label . ': ' . $p['spek'][$k];

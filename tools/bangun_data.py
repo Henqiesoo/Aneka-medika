@@ -113,6 +113,34 @@ def baca_csv(path):
         return list(csv.DictReader(f))
 
 
+# Merek monotes sudah berganti nama jadi Orient Gene (pemilik, 19 Des 2026).
+# Berlaku untuk barang yang namanya sudah memuat "Orient Gene": deskripsi, merek, dan varian lama.
+# Ulasan pembeli tidak diubah (itu kata-kata pembeli).
+_OG = "Orient Gene"
+_ATURAN_OG = [
+    (re.compile(r"^[^\n]*catatan monotes[^\n]*ganti merk[^\n]*\n?", re.I | re.M), ""),
+    (re.compile(r"\bmono\s?tes\s*/\s*orient(?:\s?gene)?\b", re.I), _OG),
+    (re.compile(r"\borient\s?gene\s*/\s*mono\s?tes\b", re.I), _OG),
+    (re.compile(r"#mono\s?tes", re.I), "#orientgene"),
+    (re.compile(r"\bmono\s?tes\b", re.I), _OG),
+    (re.compile(r"\bOrient Gene(?:\s*/\s*Orient Gene)+\b"), _OG),
+]
+
+
+def ganti_monotes(it):
+    if not re.search(r"orient\s?gene", it.get("nama", ""), re.I):
+        return
+    d = it.get("deskripsi") or ""
+    for pola, ganti in _ATURAN_OG:
+        d = pola.sub(ganti, d)
+    it["deskripsi"] = d.strip()
+    it["spek"] = dict(it.get("spek") or {})
+    it["spek"]["merek"] = _OG
+    for v in it.get("varian") or []:
+        if re.search(r"\bmono(?:\s?tes)?\b", v["nama"], re.I):
+            v["arsip"] = True  # varian merek lama (sudah habis): disimpan, tidak tampil
+
+
 def main():
     sh = json.loads(SHOPEE.read_text(encoding="utf-8"))
     diambil = (sh.get("diambil_pada") or "")[:10]
@@ -301,6 +329,7 @@ def main():
                 it[k] = v
         if (t.get("tampil") or "ya").strip().lower() == "tidak":
             continue
+        ganti_monotes(it)
         # barang tanpa berat diarsipkan: tetap di data, tidak tampil di etalase dan chat
         if it["kode"] not in ada_berat:
             it["arsip"] = True

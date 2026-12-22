@@ -50,6 +50,7 @@ foreach ($produk as $p) {
     ];
     foreach (['ig', 'fb', 'yt'] as $k) if ($p[$k] !== '') $baris[$k] = $p[$k];
     foreach ($varian[$id] ?? [] as $v) {
+        if (!empty($v['arsip'])) continue;  // varian arsip (mis. merek lama) tidak tampil
         $isi = ['nama' => $v['nama'], 'habis' => (bool)$v['habis']];
         if ($v['harga'] !== null) $isi['harga'] = (int)$v['harga'];
         if ($v['harga_coret'] !== null) $isi['coret'] = (int)$v['harga_coret'];
