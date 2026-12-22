@@ -27,6 +27,7 @@ BERAT = ROOT / "data" / "berat.csv"
 FOTO_VARIAN = ROOT / "data" / "foto_varian.csv"
 VARIAN_RAPI = ROOT / "data" / "varian_rapi.csv"
 FOTO_SEMBUNYI = ROOT / "data" / "foto_sembunyi.csv"
+FOTO_TAMBAHAN = ROOT / "data" / "foto_tambahan.csv"
 
 KATEGORI = ["Stetoskop", "Alat ukur", "Lab & reagen", "Alat bantu", "P3K & luka", "Lainnya"]
 MAKS_HARGA = 50_000_000  # angka di atas ini dianggap salah baca (mis. "Rp710.000.740.000")
@@ -319,6 +320,16 @@ def main():
                 urut.append(v)
         if urut:
             it["varian"] = urut + [v for v in it["varian"] if v not in urut]
+    # foto tambahan dari Tokopedia toko (data/foto_tambahan.csv), dipasang di depan
+    tambah_foto = {}
+    for r in baca_csv(FOTO_TAMBAHAN):
+        f = str(r.get("foto", "")).strip()
+        if str(r.get("kode", "")).strip().isdigit() and re.fullmatch(r"t:[A-Za-z0-9/_.~-]+", f):
+            tambah_foto.setdefault(int(r["kode"]), []).append(f)
+    for it in hasil:
+        baru = [f for f in tambah_foto.get(it["kode"], []) if f not in (it.get("foto") or [])]
+        if baru:
+            it["foto"] = baru + list(it.get("foto") or [])
     # foto yang disembunyikan (data/foto_sembunyi.csv), mis. kotak merek lama; tetap tercatat di file itu
     sembunyi = {}
     for r in baca_csv(FOTO_SEMBUNYI):
