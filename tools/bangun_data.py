@@ -28,6 +28,8 @@ FOTO_VARIAN = ROOT / "data" / "foto_varian.csv"
 VARIAN_RAPI = ROOT / "data" / "varian_rapi.csv"
 FOTO_SEMBUNYI = ROOT / "data" / "foto_sembunyi.csv"
 FOTO_TAMBAHAN = ROOT / "data" / "foto_tambahan.csv"
+GROSIR = ROOT / "data" / "grosir.csv"
+IZIN = ROOT / "data" / "izin_edar.csv"
 
 KATEGORI = ["Stetoskop", "Alat ukur", "Lab & reagen", "Alat bantu", "P3K & luka", "Lainnya"]
 MAKS_HARGA = 50_000_000  # angka di atas ini dianggap salah baca (mis. "Rp710.000.740.000")
@@ -341,6 +343,17 @@ def main():
             sisa = [f for f in it.get("foto") or [] if f not in buang]
             if sisa:  # jangan sampai barang tanpa foto
                 it["foto"] = sisa
+    # harga grosir (data/grosir.csv) dan nomor izin edar (data/izin_edar.csv)
+    grosir = {}
+    for r in baca_csv(GROSIR):
+        if all(str(r.get(k, "")).strip().isdigit() for k in ("kode", "min", "harga")):
+            grosir.setdefault(int(r["kode"]), []).append({"min": int(r["min"]), "harga": int(r["harga"])})
+    izin = {int(r["kode"]): r["nomor"].strip() for r in baca_csv(IZIN) if str(r.get("kode", "")).strip().isdigit() and (r.get("nomor") or "").strip()}
+    for it in hasil:
+        if it["kode"] in grosir and not it.get("varian"):
+            it["grosir"] = sorted(grosir[it["kode"]], key=lambda g: g["min"])
+        if it["kode"] in izin:
+            it["izin"] = izin[it["kode"]]
     keluar = []
     for it in hasil:
         t = tambahan.get(str(it["kode"]), {})

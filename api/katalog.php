@@ -53,6 +53,8 @@ function bangunKonteks(string $dataFile, string $pertanyaan, int $maksDetail = 1
         foreach (['merek' => 'Merek', 'asal' => 'Asal', 'dari' => 'Dikirim dari'] as $k => $label) if (!empty($p['spek'][$k])) $baris[] = $label . ': ' . $p['spek'][$k];
         // rating per barang tidak diberikan ke AI: di etalase juga disembunyikan (21 Des 2026)
         if (false && !empty($p['rating'])) $baris[] = 'Rating di Shopee: ' . $p['rating'] . ' dari ' . (int)($p['jumlahUlasan'] ?? 0) . ' ulasan';
+        if (!empty($p['grosir'])) $baris[] = 'Harga grosir per pcs: ' . implode('; ', array_map(fn($g) => 'mulai ' . number_format((int)$g['min'], 0, ',', '.') . ' pcs ' . rp((int)$g['harga']), $p['grosir']));
+        if (!empty($p['izin'])) $baris[] = 'Nomor izin edar (dari penjual): ' . $p['izin'];
         if (!empty($p['terjual'])) $baris[] = 'Terjual di Shopee: ' . (int)$p['terjual'] . (!empty($p['terjualPlus']) ? '+' : '');
         if (!empty($p['deskripsi'])) $baris[] = 'Deskripsi penjual: ' . preg_replace('/\s+/', ' ', mb_substr((string)$p['deskripsi'], 0, 700));
         $detail .= implode("\n", $baris) . "\n---\n";

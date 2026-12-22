@@ -72,14 +72,15 @@ def main():
     keluar = [SKEMA.read_text(encoding="utf-8").replace("SET FOREIGN_KEY_CHECKS = 1;", "").rstrip(), ""]
     keluar.append(f"-- {len(produk)} barang dari data/produk.json (data Shopee diambil {d.get('dibuat', '')})")
     kolom = ("id, nama, kategori, harga, harga_maks, harga_coret, diskon, habis, aktif, berat_gram, foto, tier, deskripsi, spek, "
-             "terjual, terjual_plus, rating, jumlah_ulasan, ulasan, sumber, diambil, ig, fb, yt")
+             "terjual, terjual_plus, rating, jumlah_ulasan, ulasan, sumber, diambil, ig, fb, yt, izin_edar, grosir")
     for p in produk:
         nilai = [p["kode"], p["nama"], p.get("kategori") or "Lainnya", p.get("harga") or 0, p.get("hargaMaks") or 0,
                  p.get("coret") or 0, p.get("diskon") or "", bool(p.get("habis")), not p.get("arsip"), berat_p.get(p["kode"]),
                  j(p.get("foto") or []), j(p.get("tier") or []), p.get("deskripsi") or "", j(p.get("spek") or {}),
                  p.get("terjual") or 0, bool(p.get("terjualPlus")), p.get("rating") or 0, p.get("jumlahUlasan") or 0,
                  j(p.get("ulasan") or []), p.get("sumber") or "", p.get("diambil") or None,
-                 p.get("ig") or "", p.get("fb") or "", p.get("yt") or ""]
+                 p.get("ig") or "", p.get("fb") or "", p.get("yt") or "",
+                 p.get("izin") or "", j(p["grosir"]) if p.get("grosir") else None]
         teks = ", ".join(s(x) for x in nilai)
         keluar.append(f"INSERT INTO produk ({kolom}) VALUES ({teks});")
     for p in produk:

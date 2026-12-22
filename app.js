@@ -115,6 +115,11 @@ function simpan() {
 
 /* ---------- membaca data ---------- */
 const HASIL_TES = /\b(hiv|syphilis|sifilis|hcg|hbsag|hbsab|hcv|hav|typoid|tifoid|dengue|ns1|narkoba|amp|mop|thc|met|coc|bzo|monotes|rapid test|multi drug|multi \d)\b/i;
+/* harga grosir: [{min, harga}, ...] urut dari jumlah terkecil; hanya untuk barang tanpa varian */
+function rapikanGrosir(g, harga) {
+  return (Array.isArray(g) ? g : []).map((t) => ({ min: Number(t.min) || 0, harga: Number(t.harga) || 0 }))
+    .filter((t) => t.min > 1 && t.harga > 0 && t.harga < harga).sort((a, b) => a.min - b.min);
+}
 function olahProduk(d) {
   return d.produk.filter((p) => !p.arsip).map((p) => {
     const varian = (p.varian || []).filter((v) => !v.arsip).map((v) => ({ nama: v.nama, harga: v.harga || p.harga, coret: v.coret || 0, stok: v.stok || 0, foto: v.foto || "", habis: !!v.habis }));
@@ -125,6 +130,7 @@ function olahProduk(d) {
       terjual: p.terjual || 0, terjualPlus: !!p.terjualPlus, rating: p.rating || 0, ulasan: p.jumlahUlasan || 0,
       ulasanPilihan: p.ulasan || [], sumber: p.sumber, diambil: p.diambil || "",
       ig: p.ig || "", fb: p.fb || "", yt: p.yt || "",
+      grosir: varian.length ? [] : rapikanGrosir(p.grosir, p.harga),
       izin: String(p.izin || (TOKO.izinEdar || {})[p.kode] || "").trim(), tes: HASIL_TES.test(p.nama)
     };
   }).filter((p) => !(TOKO.sembunyikanTanpaIzin && !p.izin));
@@ -366,7 +372,7 @@ function renderMenu() {
     (igProfil ? `<a href="${esc(igProfil)}" target="_blank" rel="noopener">Instagram</a>` : "") +
     (fbProfil ? `<a href="${esc(fbProfil)}" target="_blank" rel="noopener">Facebook</a>` : "");
   $("kategori").innerHTML = KATEGORI.map((n) =>
-    `<button type="button" class="${n === category ? "aktif" : ""}" data-kategori="${esc(n)}">${IKON_KAT[n] || ""}${esc(n)}<small>${jumlahKat(n)} barang</small></button>`).join("");
+    `<button type="button" class="${n === category ? "aktif" : ""}" data-kategori="${esc(n)}">${IKON_KAT[n] || ""}${esc(n)}<small>${products.length ? jumlahKat(n) + " barang" : "&nbsp;"}</small></button>`).join("");
 }
 
 function tombolLove(p, kelas = "") {
@@ -412,7 +418,7 @@ function kartu(p) {
         <h3><button type="button" class="nama-produk" data-detail="${p.id}">${esc(p.name)}</button></h3>
         ${blokHarga(p)}
         ${sosial(p)}
-        <p class="kode">Kode ${p.no}${p.varian.length ? ` · ${p.varian.length} varian` : ""}</p>
+        <p class="kode">Kode ${p.no}${p.varian.length ? ` · ${p.varian.length} varian` : ""}${p.grosir.length ? ` · <strong class="tanda-grosir">Grosir</strong>` : ""}</p>
         ${linkIg(p) || linkFb(p) ? `<div class="video-kartu">${linkIg(p) ? `<a href="${esc(linkIg(p))}" target="_blank" rel="noopener">Video IG</a>` : ""}${linkFb(p) ? `<a href="${esc(linkFb(p))}" target="_blank" rel="noopener">Video FB</a>` : ""}</div>` : ""}
         ${tombol}
       </div>
@@ -534,14 +540,22 @@ async function pakaiVoucher() {
 
 /* ---------- keranjang ---------- */
 const kunciBaris = (l) => l.id + "|" + (l.v || "");
-function hargaVarian(p, v) { const a = p.varian.find((x) => x.nama === v); return a ? a.harga : p.price; }
+/* batas jumlah per barang; sama dengan maksJumlah() di api/keranjang.php */
+const maksJumlah = (p) => (p && p.grosir.length ? 10000 : 999);
+const batasiJumlah = (p, n) => Math.max(1, Math.min(maksJumlah(p), Math.floor(Number(n)) || 1));
+function hargaSatuan(p, v, qty) {
+  const a = p.varian.find((x) => x.nama === v);
+  if (a) return a.harga;
+  const t = p.grosir.filter((g) => qty >= g.min).pop();
+  return t ? t.harga : p.price;
+}
 function rinciKeranjang() {
   return lines.map((l) => {
     const barang = cariProduk(l.id);
     if (!barang) return null;
     const v = barang.varian.some((a) => a.nama === l.v) ? l.v : "";
     if (barang.varian.length && !v) return null;
-    return { barang, qty: l.qty, v, harga: hargaVarian(barang, v), kunci: kunciBaris(l) };
+    return { barang, qty: l.qty, v, harga: hargaSatuan(barang, v, l.qty), kunci: kunciBaris(l) };
   }).filter(Boolean);
 }
 function kekurangan() {
@@ -571,10 +585,10 @@ function renderKeranjang() {
       : `<br>Ongkir belum termasuk, dikonfirmasi penjual.`);
   $("isi-keranjang").innerHTML = rinci.length ? rinci.map((i) => `
     <div class="item">
-      <p><strong>${esc(i.barang.name)}</strong>${i.v ? `<br><span class="kecil">Varian: ${esc(i.v)}</span>` : ""}<br>${rupiah(i.harga * i.qty)}</p>
+      <p><strong>${esc(i.barang.name)}</strong>${i.v ? `<br><span class="kecil">Varian: ${esc(i.v)}</span>` : ""}<br>${rupiah(i.harga * i.qty)}${i.harga < i.barang.price && i.barang.grosir.length ? `<br><span class="kecil">Harga grosir ${rupiah(i.harga)} per pcs</span>` : ""}</p>
       <div class="baris">
         <button type="button" data-qty="${esc(i.kunci)}" data-ubah="-1" aria-label="Kurangi">−</button>
-        <span>${i.qty}</span>
+        <input class="isi-jumlah" type="number" inputmode="numeric" min="1" max="${maksJumlah(i.barang)}" value="${i.qty}" data-isi-qty="${esc(i.kunci)}" aria-label="Jumlah ${esc(i.barang.name)}">
         <button type="button" data-qty="${esc(i.kunci)}" data-ubah="1" aria-label="Tambah">+</button>
         <button type="button" class="hapus" data-hapus="${esc(i.kunci)}" aria-label="Hapus ${esc(i.barang.name)}">Hapus</button>
       </div>
@@ -588,13 +602,14 @@ function renderKeranjang() {
 }
 function tambah(id, v = "", n = 1) {
   const ada = lines.find((l) => l.id === id && (l.v || "") === v);
-  if (ada) ada.qty = Math.min(99, ada.qty + n); else lines.push({ id, v, qty: n });
+  const p = cariProduk(id);
+  if (ada) ada.qty = batasiJumlah(p, ada.qty + n); else lines.push({ id, v, qty: batasiJumlah(p, n) });
   terkirim = null;
   simpan();
   renderKeranjang();
 }
 function ubahQty(kunci, qty) {
-  lines = qty < 1 ? lines.filter((l) => kunciBaris(l) !== kunci) : lines.map((l) => (kunciBaris(l) === kunci ? { ...l, qty: Math.min(99, qty) } : l));
+  lines = qty < 1 ? lines.filter((l) => kunciBaris(l) !== kunci) : lines.map((l) => (kunciBaris(l) === kunci ? { ...l, qty: batasiJumlah(cariProduk(l.id), qty) } : l));
   terkirim = null;
   simpan();
   renderKeranjang();
@@ -645,6 +660,9 @@ if (PAKAI_DB) {
   fetch("/api/ongkir.php", { cache: "no-store" }).then((r) => r.json()).then((j) => { ongkirAktif = !!j.aktif; renderKeranjang(); }).catch(() => {});
 }
 document.addEventListener("change", (e) => {
+  /* jumlah yang diketik langsung, di detail barang dan di keranjang */
+  if (e.target.id === "detail-jumlah" && detailP) { detailN = batasiJumlah(detailP, e.target.value); isiDetail(); return; }
+  if (e.target.dataset.isiQty) { ubahQty(e.target.dataset.isiQty, Math.max(1, Math.floor(Number(e.target.value)) || 1)); return; }
   if (e.target.name !== "ongkir") return;
   pilihOngkir = opsiOngkir.find((o) => o.kutip === e.target.value) || null;
   renderKeranjang();
@@ -706,7 +724,8 @@ let detailP = null, detailV = -1, detailN = 1, detailGambar = "", detailFotoManu
 function bukaDetail(id, tanpaHash) {
   const p = cariProduk(id);
   if (!p) return;
-  pemicuDetail = document.activeElement;
+  /* dibuka dari "Barang lain": fokus nanti tetap kembali ke tombol awal di etalase */
+  if ($("detail").hidden) pemicuDetail = document.activeElement;
   sembunyikanChat();
   detailP = p;
   const tersedia = p.varian.map((a, i) => (a.habis ? -1 : i)).filter((i) => i >= 0);
@@ -718,6 +737,7 @@ function bukaDetail(id, tanpaHash) {
   $("detail").hidden = false;
   $("halaman").inert = true;
   document.body.classList.add("terkunci");
+  document.querySelector(".kotak-detail").scrollTop = 0;
   $("tutup-detail").focus();
   if (!tanpaHash) history.replaceState(null, "", "#p=" + p.no);
 }
@@ -731,6 +751,25 @@ function tutupDetail() {
 }
 $("detail").addEventListener("click", (e) => { if (e.target === $("detail")) tutupDetail(); });
 
+/* barang lain dari toko: kategori sama, didahulukan yang namanya mirip, lalu yang paling laku */
+function barangLain(p, n = 6) {
+  const kata = (s) => new Set(s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !/^\d+$/.test(w)));
+  const asal = kata(p.name);
+  return products.filter((x) => x.id !== p.id && !x.habis && x.fotos.length && x.category === p.category)
+    .map((x) => ({ x, mirip: [...kata(x.name)].filter((w) => asal.has(w)).length }))
+    .sort((a, b) => b.mirip - a.mirip || b.x.terjual - a.x.terjual || a.x.no - b.x.no)
+    .slice(0, n).map((h) => h.x);
+}
+function htmlGrosir(p, qty) {
+  if (!p.grosir.length) return "";
+  const angka = (n) => n.toLocaleString("id-ID");
+  const baris = [{ min: 1, harga: p.price }, ...p.grosir];
+  return `<table class="grosir"><caption>Harga grosir per pcs</caption><tbody>${baris.map((t, i) => {
+    const akhir = baris[i + 1] ? baris[i + 1].min - 1 : 0;
+    const aktif = qty >= t.min && (!akhir || qty <= akhir);
+    return `<tr${aktif ? ' class="aktif"' : ""}><td>${akhir ? angka(t.min) + " – " + angka(akhir) : "Mulai " + angka(t.min)} pcs</td><td>${rupiah(t.harga)}</td></tr>`;
+  }).join("")}</tbody></table>`;
+}
 function isiDetail() {
   const p = detailP;
   if (!p) return;
@@ -746,18 +785,20 @@ function isiDetail() {
   const video = [linkIg(p) ? `<a class="tombol-ghost" href="${esc(linkIg(p))}" target="_blank" rel="noopener">Video di Instagram</a>` : "",
     linkFb(p) ? `<a class="tombol-ghost" href="${esc(linkFb(p))}" target="_blank" rel="noopener">Video di Facebook</a>` : "",
     linkYt(p) ? `<a class="tombol-ghost" href="${esc(linkYt(p))}" target="_blank" rel="noopener">Video di YouTube</a>` : ""].join("");
-  const hargaSekarang = av ? av.harga : null;
+  const satuan = hargaSatuan(p, av ? av.nama : "", detailN);
+  const hargaSekarang = av ? av.harga : satuan < p.price ? satuan : null;
   const hargaHtml = hargaSekarang
-    ? `<p class="harga">${rupiah(hargaSekarang)}</p>${av.coret ? `<p class="harga-lama"><span class="coret">${rupiah(av.coret)}</span></p>` : ""}`
+    ? `<p class="harga">${rupiah(hargaSekarang)}</p>${av && av.coret ? `<p class="harga-lama"><span class="coret">${rupiah(av.coret)}</span></p>` : ""}`
     : blokHarga(p);
   const stokVarian = av && av.stok && av.stok <= 5 ? `<p class="petunjuk">Stok tinggal ${av.stok} (data toko ${esc(fmtTanggal(p.diambil) || "terakhir")}). Dikonfirmasi penjual.</p>` : "";
-  const spekBaris = [["Merek", p.spek.merek], ["Asal produk", p.spek.asal], ["Dikirim dari", p.spek.dari], ["Kategori", p.category], ["Kode barang", p.no]]
+  const spekBaris = [["Merek", p.spek.merek], ["Nomor izin edar", p.izin], ["Asal produk", p.spek.asal], ["Dikirim dari", p.spek.dari], ["Kategori", p.category], ["Kode barang", p.no]]
     .filter(([, v]) => v);
   const ulasanHtml = p.ulasanPilihan.length ? `
     <section class="ulasan-blok"><h3>Ulasan pembeli di Shopee</h3>
       ${p.ulasanPilihan.map((u) => `<div class="ulasan"><div class="ulasan-kepala"><span class="bintang">${"★".repeat(Math.max(0, Math.min(5, u.bintang)))}<span class="abu">${"★".repeat(5 - Math.max(0, Math.min(5, u.bintang)))}</span></span> <strong>${esc(u.nama || "Pembeli Shopee")}</strong> <span class="kecil">${esc(fmtTanggal(u.tanggal))}</span></div><p>${esc(u.teks).replace(/\n/g, "<br>")}</p></div>`).join("")}
       <p class="kecil">Menampilkan ${p.ulasanPilihan.length} dari ${p.ulasan || p.ulasanPilihan.length} ulasan. Sumber: toko Shopee Aneka Medica${p.diambil ? ", diambil " + esc(fmtTanggal(p.diambil)) : ""}.</p>
     </section>` : "";
+  const lain = barangLain(p);
   $("isi-detail").innerHTML = `
     <div class="detail-grid">
       <div class="detail-foto">${foto}${thumbs}</div>
@@ -767,14 +808,16 @@ function isiDetail() {
         ${sosial(p)}
         ${hargaHtml}
         ${p.izin ? `<p class="izin">Izin edar: <strong>${esc(p.izin)}</strong></p>` : ""}
+        ${htmlGrosir(p, detailN)}
         ${p.varian.length ? `<div class="pilih-varian" role="group" aria-label="Pilih ${esc(p.tier.join(" / ") || "varian")}">
           <div class="kecil">Pilih ${esc((p.tier.join(" / ") || "varian").toLowerCase())}</div>
           <div class="daftar-varian">${p.varian.map((a, i) => `<button type="button" class="varian ${i === detailV ? "aktif" : ""} ${a.habis ? "habis" : ""}" data-varian="${i}" aria-pressed="${i === detailV}" ${a.habis ? "disabled" : ""}>${esc(a.nama)}${a.habis ? " (habis)" : ""}</button>`).join("")}</div>
         </div>` : ""}
         ${stokVarian}
         <div class="baris jumlah-detail"><span class="kecil">Jumlah</span>
-          <button type="button" data-detail-n="-1" aria-label="Kurangi jumlah">−</button><span>${detailN}</span><button type="button" data-detail-n="1" aria-label="Tambah jumlah">+</button>
+          <button type="button" data-detail-n="-1" aria-label="Kurangi jumlah">−</button><input class="isi-jumlah" type="number" inputmode="numeric" min="1" max="${maksJumlah(p)}" value="${detailN}" id="detail-jumlah" aria-label="Jumlah"><button type="button" data-detail-n="1" aria-label="Tambah jumlah">+</button>
         </div>
+        ${p.grosir.length && detailN > 1 ? `<p class="petunjuk">Total ${rupiah(satuan * detailN)} untuk ${detailN.toLocaleString("id-ID")} pcs. Stok jumlah besar dikonfirmasi penjual.</p>` : ""}
         <div class="aksi-detail">
           <button class="merah" type="button" id="detail-tambah" ${perluVarian || p.habis ? "disabled" : ""}>${p.habis ? "Stok habis" : "Masukkan pesanan"}</button>
           ${tombolLove(p)}
@@ -791,6 +834,8 @@ function isiDetail() {
     <div class="detail-bawah">
       ${p.deskripsi ? `<details class="deskripsi" open><summary>Deskripsi</summary><p>${esc(p.deskripsi).replace(/\n/g, "<br>")}</p></details>` : ""}
       <details class="deskripsi"><summary>Spesifikasi</summary><dl class="spek">${spekBaris.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>
+      ${lain.length ? `<section class="barang-lain"><h3>Barang lain dari toko</h3><div class="lain-daftar">${lain.map((x) => `
+        <button type="button" class="lain" data-detail="${x.id}">${imgTag(x.fotos[0], "", { w: 160, h: 160, seni: x.category })}<span class="lain-nama">${esc(x.name)}</span><strong>${hargaTampil(x)}</strong></button>`).join("")}</div></section>` : ""}
       ${ulasanHtml}
       ${WA_OK ? `<p class="kecil">Sudah membeli? <a href="${esc(waLink("Halo " + TOKO.nama + ", saya mau memberi ulasan untuk " + p.name + " (kode " + p.no + ").\nKode pesanan: AM-\nBintang (1-5): \nUlasan: "))}" target="_blank" rel="noopener">Kirim ulasan lewat WhatsApp</a>. Ulasan dicek penjual sebelum ditampilkan.</p>` : ""}
       <p class="kecil">Harga, stok, dan varian dapat berubah dan dikonfirmasi penjual sebelum transfer.</p>
@@ -995,7 +1040,7 @@ document.body.addEventListener("click", (e) => {
   else if (t.dataset.love) toggleLove(t.dataset.love);
   else if (t.dataset.varian !== undefined && t.closest("#detail")) { detailV = Number(t.dataset.varian); detailFotoManual = false; isiDetail(); }
   else if (t.dataset.foto !== undefined && t.closest("#detail")) { detailGambar = detailP.fotos[Number(t.dataset.foto)] || detailGambar; detailFotoManual = true; isiDetail(); }
-  else if (t.dataset.detailN) { detailN = Math.max(1, Math.min(99, detailN + Number(t.dataset.detailN))); isiDetail(); }
+  else if (t.dataset.detailN) { detailN = batasiJumlah(detailP, detailN + Number(t.dataset.detailN)); isiDetail(); }
   else if (t.id === "detail-tambah") {
     const a = detailV >= 0 ? detailP.varian[detailV] : null;
     if (detailP && !detailP.habis && !(detailP.varian.length && !a)) { tambah(detailP.id, a ? a.nama : "", detailN); tutupDetail(); bukaLaci(); }
@@ -1068,6 +1113,7 @@ window.addEventListener("hashchange", () => {
 
 /* ---------- mulai ---------- */
 renderToko();
+renderMenu(); /* tempat kategori dan menu disiapkan sebelum data datang, supaya halaman tidak loncat */
 muatProduk().then(() => {
   renderTambahan();
   renderTitik();

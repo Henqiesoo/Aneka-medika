@@ -48,6 +48,7 @@ foreach ($produk as $p) {
         'diambil' => (string)$p['diambil'],
         'izin' => $p['izin_edar'],
     ];
+    if ($g = $json($p['grosir'], [])) $baris['grosir'] = $g;
     foreach (['ig', 'fb', 'yt'] as $k) if ($p[$k] !== '') $baris[$k] = $p[$k];
     foreach ($varian[$id] ?? [] as $v) {
         if (!empty($v['arsip'])) continue;  // varian arsip (mis. merek lama) tidak tampil

@@ -22,6 +22,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $harga = angkaAtauNull($_POST['harga'] ?? '');
     if ($nama === '') $galat[] = 'nama kosong';
     if (!$harga) $galat[] = 'harga kosong';
+    /* grosir: satu tingkat per baris, "jumlah minimal = harga per pcs", mis. 1000 = 3400 */
+    $grosir = [];
+    foreach (preg_split('/\R/', (string)($_POST['grosir'] ?? '')) ?: [] as $b) {
+        if (trim($b) === '') continue;
+        [$min, $hg] = array_map('angkaAtauNull', array_pad(explode('=', $b, 2), 2, ''));
+        if (!$min || $min < 2 || !$hg || $hg >= (int)$harga) { $galat[] = 'harga grosir "' . trim($b) . '" belum benar (contoh: 1000 = 3400, dan harus lebih murah dari harga biasa)'; continue; }
+        $grosir[$min] = ['min' => $min, 'harga' => $hg];
+    }
+    ksort($grosir);
     $link = [];
     foreach ($polaLink as $k => $pola) {
         $v = trim((string)($_POST[$k] ?? ''));
@@ -35,14 +44,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     $pdo->beginTransaction();
     $pdo->prepare('UPDATE produk SET nama = ?, kategori = ?, harga = ?, harga_maks = ?, harga_coret = ?, habis = ?, aktif = ?,
-                   berat_gram = ?, panjang_cm = ?, lebar_cm = ?, tinggi_cm = ?, izin_edar = ?, ig = ?, fb = ?, yt = ?, deskripsi = ?
+                   berat_gram = ?, panjang_cm = ?, lebar_cm = ?, tinggi_cm = ?, izin_edar = ?, ig = ?, fb = ?, yt = ?, deskripsi = ?, grosir = ?
                    WHERE id = ?')
         ->execute([$nama, in_array($_POST['kategori'] ?? '', KATEGORI, true) ? $_POST['kategori'] : 'Lainnya', $harga,
                    (int)angkaAtauNull($_POST['harga_maks'] ?? ''), (int)angkaAtauNull($_POST['harga_coret'] ?? ''),
                    isset($_POST['habis']) ? 1 : 0, isset($_POST['aktif']) ? 1 : 0, angkaAtauNull($_POST['berat_gram'] ?? ''),
                    desimalAtauNull($_POST['panjang_cm'] ?? ''), desimalAtauNull($_POST['lebar_cm'] ?? ''), desimalAtauNull($_POST['tinggi_cm'] ?? ''),
                    mb_substr(trim((string)($_POST['izin_edar'] ?? '')), 0, 60), $link['ig'], $link['fb'], $link['yt'],
-                   (string)($_POST['deskripsi'] ?? ''), $id]);
+                   (string)($_POST['deskripsi'] ?? ''), $grosir ? json_encode(array_values($grosir)) : null, $id]);
     $ubahV = $pdo->prepare('UPDATE produk_varian SET harga = ?, harga_coret = ?, habis = ?, berat_gram = ? WHERE id = ? AND produk_id = ?');
     foreach ($varian as $v) {
         $vid = (int)$v['id'];
@@ -73,6 +82,10 @@ kepala('[' . $p['id'] . '] ' . $p['nama'], 'produk.php');
       <label>Harga coret <input name="harga_coret" inputmode="numeric" value="<?= $p['harga_coret'] ? (int)$p['harga_coret'] : '' ?>"></label>
       <label>Nomor izin edar <input name="izin_edar" value="<?= e($p['izin_edar']) ?>" placeholder="AKL / AKD / PKD ..."></label>
     </div>
+    <?php if (!$varian): ?>
+    <label>Harga grosir, satu tingkat per baris (jumlah minimal = harga per pcs). Kosongkan bila tidak ada.
+      <textarea name="grosir" rows="4" placeholder="1000 = 3400"><?php foreach ((array)json_decode((string)$p['grosir'], true) as $g) echo e((int)$g['min'] . ' = ' . (int)$g['harga']) . "\n" ?></textarea></label>
+    <?php endif ?>
     <p class="centang">
       <label><input type="checkbox" name="aktif"<?= $p['aktif'] ? ' checked' : '' ?>> Tampil di etalase</label>
       <label><input type="checkbox" name="habis"<?= $p['habis'] ? ' checked' : '' ?>> Stok habis</label>

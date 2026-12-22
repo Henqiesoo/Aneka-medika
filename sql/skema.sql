@@ -21,6 +21,7 @@ CREATE TABLE produk (
   harga_maks     INT UNSIGNED NOT NULL DEFAULT 0,
   harga_coret    INT UNSIGNED NOT NULL DEFAULT 0,
   diskon         VARCHAR(10)  NOT NULL DEFAULT '',
+  grosir         TEXT         NULL,                   -- JSON: [{"min":1000,"harga":3400}, ...]; barang tanpa varian saja
   habis          TINYINT(1)   NOT NULL DEFAULT 0,
   aktif          TINYINT(1)   NOT NULL DEFAULT 1,     -- 0 = disembunyikan dari etalase
   berat_gram     INT UNSIGNED NULL,                   -- berat kirim (sudah dengan kemasan); NULL = belum diisi
