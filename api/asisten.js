@@ -31,7 +31,7 @@ function bangunKonteks(produk, pertanyaan) {
   const detail = skor.slice(0, 10).map(([i]) => {
     const p = produk[i], b = [`KODE ${p.kode}: ${p.nama}`, `Kategori: ${p.kategori}`,
       `Harga: ${rp(p.harga)}${p.hargaMaks ? " sampai " + rp(p.hargaMaks) : ""}${p.habis ? " (STOK HABIS)" : ""}`];
-    if (p.varian && p.varian.length) b.push("Varian: " + p.varian.slice(0, 20).map((v) => v.nama + (v.harga ? " " + rp(v.harga) : "") + (v.habis ? " (habis)" : "")).join("; "));
+    if (p.varian && p.varian.length) b.push("Varian: " + p.varian.filter((v) => !v.arsip).slice(0, 20).map((v) => v.nama + (v.harga ? " " + rp(v.harga) : "") + (v.habis ? " (habis)" : "")).join("; "));
     const sp = p.spek || {};
     if (sp.merek) b.push("Merek: " + sp.merek);
     if (sp.asal) b.push("Asal: " + sp.asal);

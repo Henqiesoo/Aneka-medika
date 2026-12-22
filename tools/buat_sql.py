@@ -87,9 +87,9 @@ def main():
         for i, v in enumerate(p.get("varian") or []):
             baris.append("(" + ", ".join([s(p["kode"]), s(i), s(v["nama"]), s(v.get("harga")), s(v.get("coret")),
                                           s(v.get("stok")), s(bool(v.get("habis"))), s(v.get("foto") or ""),
-                                          s(berat_v.get((p["kode"], v["nama"])))]) + ")")
+                                          s(berat_v.get((p["kode"], v["nama"]))), s(bool(v.get("arsip")))]) + ")")
         if baris:
-            keluar.append("INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram) VALUES\n  "
+            keluar.append("INSERT INTO produk_varian (produk_id, urutan, nama, harga, harga_coret, stok, habis, foto, berat_gram, arsip) VALUES\n  "
                           + ",\n  ".join(baris) + ";")
     if arg.gudang:
         for kunci, nilai in json.loads(arg.gudang.read_text(encoding="utf-8")).items():

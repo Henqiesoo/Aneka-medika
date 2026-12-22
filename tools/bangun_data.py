@@ -26,6 +26,8 @@ KELUAR = ROOT / "data" / "produk.json"
 BERAT = ROOT / "data" / "berat.csv"
 FOTO_VARIAN = ROOT / "data" / "foto_varian.csv"
 VARIAN_RAPI = ROOT / "data" / "varian_rapi.csv"
+FOTO_SEMBUNYI = ROOT / "data" / "foto_sembunyi.csv"
+FOTO_TAMBAHAN = ROOT / "data" / "foto_tambahan.csv"
 
 KATEGORI = ["Stetoskop", "Alat ukur", "Lab & reagen", "Alat bantu", "P3K & luka", "Lainnya"]
 MAKS_HARGA = 50_000_000  # angka di atas ini dianggap salah baca (mis. "Rp710.000.740.000")
@@ -111,6 +113,34 @@ def baca_csv(path):
         return []
     with open(path, encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
+
+
+# Merek monotes sudah berganti nama jadi Orient Gene (pemilik, 19 Des 2026).
+# Berlaku untuk barang yang namanya sudah memuat "Orient Gene": deskripsi, merek, dan varian lama.
+# Ulasan pembeli tidak diubah (itu kata-kata pembeli).
+_OG = "Orient Gene"
+_ATURAN_OG = [
+    (re.compile(r"^[^\n]*catatan monotes[^\n]*ganti merk[^\n]*\n?", re.I | re.M), ""),
+    (re.compile(r"\bmono\s?tes\s*/\s*orient(?:\s?gene)?\b", re.I), _OG),
+    (re.compile(r"\borient\s?gene\s*/\s*mono\s?tes\b", re.I), _OG),
+    (re.compile(r"#mono\s?tes", re.I), "#orientgene"),
+    (re.compile(r"\bmono\s?tes\b", re.I), _OG),
+    (re.compile(r"\bOrient Gene(?:\s*/\s*Orient Gene)+\b"), _OG),
+]
+
+
+def ganti_monotes(it):
+    if not re.search(r"orient\s?gene", it.get("nama", ""), re.I):
+        return
+    d = it.get("deskripsi") or ""
+    for pola, ganti in _ATURAN_OG:
+        d = pola.sub(ganti, d)
+    it["deskripsi"] = d.strip()
+    it["spek"] = dict(it.get("spek") or {})
+    it["spek"]["merek"] = _OG
+    for v in it.get("varian") or []:
+        if re.search(r"\bmono(?:\s?tes)?\b", v["nama"], re.I):
+            v["arsip"] = True  # varian merek lama (sudah habis): disimpan, tidak tampil
 
 
 def main():
@@ -290,6 +320,27 @@ def main():
                 urut.append(v)
         if urut:
             it["varian"] = urut + [v for v in it["varian"] if v not in urut]
+    # foto tambahan dari Tokopedia toko (data/foto_tambahan.csv), dipasang di depan
+    tambah_foto = {}
+    for r in baca_csv(FOTO_TAMBAHAN):
+        f = str(r.get("foto", "")).strip()
+        if str(r.get("kode", "")).strip().isdigit() and re.fullmatch(r"t:[A-Za-z0-9/_.~-]+", f):
+            tambah_foto.setdefault(int(r["kode"]), []).append(f)
+    for it in hasil:
+        baru = [f for f in tambah_foto.get(it["kode"], []) if f not in (it.get("foto") or [])]
+        if baru:
+            it["foto"] = baru + list(it.get("foto") or [])
+    # foto yang disembunyikan (data/foto_sembunyi.csv), mis. kotak merek lama; tetap tercatat di file itu
+    sembunyi = {}
+    for r in baca_csv(FOTO_SEMBUNYI):
+        if str(r.get("kode", "")).strip().isdigit():
+            sembunyi.setdefault(int(r["kode"]), set()).add(str(r.get("foto", "")).strip())
+    for it in hasil:
+        buang = sembunyi.get(it["kode"])
+        if buang:
+            sisa = [f for f in it.get("foto") or [] if f not in buang]
+            if sisa:  # jangan sampai barang tanpa foto
+                it["foto"] = sisa
     keluar = []
     for it in hasil:
         t = tambahan.get(str(it["kode"]), {})
@@ -301,6 +352,7 @@ def main():
                 it[k] = v
         if (t.get("tampil") or "ya").strip().lower() == "tidak":
             continue
+        ganti_monotes(it)
         # barang tanpa berat diarsipkan: tetap di data, tidak tampil di etalase dan chat
         if it["kode"] not in ada_berat:
             it["arsip"] = True

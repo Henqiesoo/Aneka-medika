@@ -58,6 +58,7 @@ CREATE TABLE produk_varian (
   habis          TINYINT(1)   NOT NULL DEFAULT 0,
   foto           VARCHAR(255) NOT NULL DEFAULT '',
   berat_gram     INT UNSIGNED NULL,                   -- NULL = ikut berat produk
+  arsip          TINYINT(1)   NOT NULL DEFAULT 0,     -- 1 = disimpan tapi tidak tampil (mis. merek lama)
   PRIMARY KEY (id),
   UNIQUE KEY uq_produk_nama (produk_id, nama),
   CONSTRAINT fk_varian_produk FOREIGN KEY (produk_id) REFERENCES produk (id) ON DELETE CASCADE
