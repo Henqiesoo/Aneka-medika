@@ -25,7 +25,7 @@ Kolom: `kode,ig,fb,yt,tampil,catatan`
 
 - `kode`: angka "Kode" yang tampil di bawah nama barang.
 - `ig`, `fb`, `yt`: link video **lengkap** (harus diawali `https://`). Tombol video muncul hanya bila diisi.
-- `tampil`: isi `tidak` untuk menyembunyikan barang (mis. stok habis). Kosong atau `ya` = tampil.
+- `tampil`: isi `arsip` untuk menyembunyikan barang tapi datanya tetap disimpan, isi `tidak` untuk membuangnya dari data. Kosong atau `ya` = tampil.
 - `catatan`: bebas, tidak tampil di situs.
 
 Contoh:

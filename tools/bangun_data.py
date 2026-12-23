@@ -363,8 +363,11 @@ def main():
             v = (t.get(k) or "").strip()
             if v:
                 it[k] = v
-        if (t.get("tampil") or "ya").strip().lower() == "tidak":
+        tampil = (t.get("tampil") or "ya").strip().lower()
+        if tampil == "tidak":
             continue
+        if tampil == "arsip":
+            it["arsip"] = True  # disimpan, tidak tampil di etalase dan chat; bisa ditampilkan lagi lewat admin
         ganti_monotes(it)
         # barang tanpa berat diarsipkan: tetap di data, tidak tampil di etalase dan chat
         if it["kode"] not in ada_berat:
@@ -381,7 +384,7 @@ def main():
     kat = {}
     for it in keluar:
         kat[it["kategori"]] = kat.get(it["kategori"], 0) + 1
-    print(f"arsip (belum ada berat): {sum(1 for it in keluar if it.get('arsip'))} barang")
+    print(f"arsip (tanpa berat atau ditandai arsip): {sum(1 for it in keluar if it.get('arsip'))} barang")
     print(f"data/produk.json: {len(keluar)} barang ({len(keluar) - lama_saja} dari Shopee, {lama_saja} barang lama dibiarkan)")
     print("kategori:", kat)
 
