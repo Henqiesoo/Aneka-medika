@@ -16,10 +16,25 @@ function kataKunci(string $teks): array {
     return array_values(array_unique($k));
 }
 
+/* Kode barang yang tampil di etalase (aktif = 1 di database). null bila database tidak bisa dibaca. */
+function kodeTampil(): ?array {
+    try {
+        require_once __DIR__ . '/inti.php';
+        $ids = db()->query('SELECT id FROM produk WHERE aktif = 1')->fetchAll(PDO::FETCH_COLUMN);
+        return array_fill_keys(array_map('intval', $ids), true);
+    } catch (Throwable $e) {
+        error_log('katalog.php: ' . $e->getMessage());
+        return null;
+    }
+}
+
 function bangunKonteks(string $dataFile, string $pertanyaan, int $maksDetail = 10): string {
     if (!is_file($dataFile)) return "KATALOG: (tidak tersedia)\n";
     $d = json_decode((string)file_get_contents($dataFile), true);
     $produk = array_values(array_filter($d['produk'] ?? [], fn($p) => empty($p['arsip'])));
+    // AI hanya menawarkan barang yang tampil di etalase: barang yang disembunyikan lewat admin ikut hilang dari chat
+    $tampil = kodeTampil();
+    if ($tampil !== null) $produk = array_values(array_filter($produk, fn($p) => isset($tampil[(int)$p['kode']])));
     $kunci = kataKunci($pertanyaan);
 
     $daftar = '';
