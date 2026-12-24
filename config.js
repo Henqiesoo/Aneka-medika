@@ -69,14 +69,12 @@ window.TOKO = {
   sembunyikanTanpaIzin: false,
 
   /* ---------- Pengiriman ---------- */
-  kurir: ["J&T Express", "JNE", "SiCepat", "TIKI", "POS Indonesia"],
-  /* Link lacak resi. Alamat-alamat ini dari brief dan BELUM diperiksa aktif atau tidaknya. */
+  /* Kurir yang dipakai toko (Ko, 24 Des 2026): JNE, J&T, Gojek. Gojek hanya untuk alamat dekat gudang, dengan pin peta. */
+  kurir: ["JNE", "J&T Express", "Gojek"],
+  /* Link lacak resi. Alamat-alamat ini dari brief dan BELUM diperiksa aktif atau tidaknya. Gojek dilacak lewat link dari penjual. */
   linkLacak: {
     "JNE": "https://www.jne.co.id/tracking-package",
-    "J&T Express": "https://jet.co.id/track",
-    "SiCepat": "https://www.sicepat.com/checkAwb",
-    "POS Indonesia": "https://www.posindonesia.co.id/id/tracking",
-    "TIKI": "https://tiki.id/id/tracking"
+    "J&T Express": "https://jet.co.id/track"
   },
   linkCekOngkir: "",             // link cek ongkir (kosong = tidak tampil; ongkir dikonfirmasi penjual)
 

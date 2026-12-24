@@ -65,7 +65,7 @@
     <p class="kecil">Halaman ini menjelaskan cara kerja situs saat ini dan perlu ditinjau owner sebelum tayang resmi.</p>
   </section>
 </main>
-<script src="/config.js"></script>
+<script src="/config.js?v=20261224a"></script>
 <script>
   (function () {
     var T = window.TOKO || {};
@@ -73,7 +73,7 @@
     $("nama-toko").textContent = T.nama || "Aneka Medica";
     document.title = "Kebijakan · " + (T.nama || "Aneka Medica");
     if (T.kota) $("kota").textContent = T.kota;
-    $("kurir").textContent = (T.kurir || []).join(", ") || "J&T, JNE, SiCepat, TIKI, POS";
+    $("kurir").textContent = (T.kurir || []).join(", ") || "JNE, J&T, Gojek";
     if (/^62[1-9]\d{7,12}$/.test(T.wa || "")) $("wa-resmi").textContent = "(" + ("0" + T.wa.slice(2)).replace(/^(\d{4})(\d{4})(\d+)$/, "$1-$2-$3") + ")";
     var k = T.kebijakan || {};
     $("retur-isi").textContent = k.retur || "Ketentuan retur dan penukaran dikonfirmasi penjual sebelum Anda memesan. Hubungi penjual lewat WhatsApp untuk pertanyaan khusus barang.";

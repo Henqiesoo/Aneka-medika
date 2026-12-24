@@ -19,6 +19,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 
 /* Pesan kurir lewat Biteship untuk satu pesanan: membuat resi dan meminta kurir datang ke gudang (memotong saldo Biteship). */
+/* Titik pin pembeli yang dicatat bersama pesanan kurir instan (baris "Titik peta pembeli: lat,lng" di catatan admin). */
+function titikPembeli(array $p): ?array {
+    return preg_match('/Titik peta pembeli:\s*(-?[\d.]+\s*,\s*[\d.]+)/', (string)($p['catatan_admin'] ?? ''), $m) ? titikPeta($m[1]) : null;
+}
+
 function mintaPickup(PDO $pdo, int $id): void {
     $q = $pdo->prepare('SELECT * FROM pesanan WHERE id = ?');
     $q->execute([$id]);
@@ -34,7 +39,17 @@ function mintaPickup(PDO $pdo, int $id): void {
         if (trim((string)($g[$k] ?? '')) === '') { pesanKilat('Isi ' . $nama . ' di menu Gudang dulu.'); return; }
     }
     $alamatAsal = implode(', ', array_filter([$g['gudang_alamat'], $g['gudang_kelurahan'] ?? '', $g['gudang_kecamatan'] ?? '', $g['gudang_kota'] ?? '', $g['gudang_provinsi'] ?? '']));
-    [$kode, $hasil] = biteship('POST', '/v1/orders', [
+    $titikAsal = titikPeta((string)($g['gudang_koordinat'] ?? ''));
+    $titikTujuan = titikPembeli($p);
+    if (in_array($p['kurir_kode'], KURIR_INSTAN, true) && (!$titikAsal || !$titikTujuan)) {
+        pesanKilat(!$titikAsal ? 'Kurir instan butuh titik gudang. Isi titik gudang di menu Gudang dulu.' : 'Titik peta pembeli tidak ada di catatan admin. Tulis "Titik peta pembeli: lat,lng" lalu simpan.');
+        return;
+    }
+    $koordinat = ($titikAsal && $titikTujuan) ? [
+        'origin_coordinate' => ['latitude' => $titikAsal[0], 'longitude' => $titikAsal[1]],
+        'destination_coordinate' => ['latitude' => $titikTujuan[0], 'longitude' => $titikTujuan[1]],
+    ] : [];
+    [$kode, $hasil] = biteship('POST', '/v1/orders', $koordinat + [
         'origin_contact_name' => $g['gudang_nama_pengirim'],
         'origin_contact_phone' => $g['gudang_telepon'],
         'origin_address' => $alamatAsal,
@@ -80,6 +95,7 @@ kepala('Pesanan ' . $p['kode'], 'index.php');
     <p><strong><?= e($p['nama_penerima']) ?></strong> · <?= e($p['telepon']) ?>
       · <a href="https://wa.me/<?= e($hp) ?>" target="_blank" rel="noopener">buka WhatsApp</a></p>
     <p><?= nl2br(e($p['alamat'])) ?><br>Kec. <?= e($p['kecamatan']) ?>, <?= e($p['kota']) ?> <?= e($p['kode_pos']) ?></p>
+    <?php if ($tp = titikPembeli($p)): ?><p class="kecil">Titik peta pembeli: <a href="https://www.openstreetmap.org/?mlat=<?= e((string)$tp[0]) ?>&amp;mlon=<?= e((string)$tp[1]) ?>#map=17/<?= e((string)$tp[0]) ?>/<?= e((string)$tp[1]) ?>" target="_blank" rel="noopener">lihat di peta</a></p><?php endif ?>
     <p>Kurir: <?= e($p['kurir']) ?><?= $p['perlu_invoice'] ? '<br>Invoice atas nama: ' . e($p['nama_invoice']) : '' ?></p>
     <?php if ($p['catatan']): ?><p>Catatan pembeli: <?= nl2br(e($p['catatan'])) ?></p><?php endif ?>
     <?php if ($p['kode_voucher']): ?><p>Kode voucher dari pembeli: <strong><?= e($p['kode_voucher']) ?></strong> (cek dulu sebelum mengisi potongan)</p><?php endif ?>

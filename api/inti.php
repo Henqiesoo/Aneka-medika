@@ -62,6 +62,16 @@ function jsonKeluar(int $kode, array $isi): void {
     exit;
 }
 
+/* Titik peta "lat,lng" (angka desimal) di wilayah Indonesia. Balasan [lat, lng] atau null. */
+function titikPeta(string $s): ?array {
+    if (!preg_match('/^\s*(-?\d{1,2}(?:\.\d{1,8})?)\s*,\s*(\d{2,3}(?:\.\d{1,8})?)\s*$/', $s, $m)) return null;
+    $lat = (float)$m[1]; $lng = (float)$m[2];
+    if ($lat < -11.5 || $lat > 6.5 || $lng < 94.5 || $lng > 141.5) return null;
+    return [round($lat, 6), round($lng, 6)];
+}
+/* Kurir instan Biteship (dihitung dari titik peta, bukan kode pos) */
+const KURIR_INSTAN = ['gojek', 'grab'];
+
 /* ---------- Biteship (ongkir otomatis dan pickup kurir) ---------- */
 function biteshipAktif(): bool {
     return (bool)preg_match('/^biteship_(test|live)\./', (string)(konfig()['BITESHIP_API_KEY'] ?? ''));

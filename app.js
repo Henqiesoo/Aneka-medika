@@ -9,7 +9,7 @@ const DEF = {
   instagram: "", facebook: "", youtube: "", rekening: [], qris: { gambar: "", atasNama: "" },
   voucher: { aktif: false, jenis: "persen", nilai: 0, maksPotongan: 0, minBelanja: 0, berlakuSampai: "", kodePublik: [], kodeHash: [], catatan: "" },
   izinEdar: {}, sembunyikanTanpaIzin: false,
-  kurir: ["J&T Express", "JNE", "SiCepat", "TIKI", "POS Indonesia"], linkLacak: {}, linkCekOngkir: "",
+  kurir: ["JNE", "J&T Express", "Gojek"], linkLacak: {}, linkCekOngkir: "",
   kebijakan: { retur: "", garansi: "" }, layaniInvoice: false, chat: { endpoint: "" }, database: false
 };
 const TOKO = Object.assign({}, DEF, window.TOKO || {});
@@ -93,11 +93,11 @@ const grupTerbuka = new Set();
 let slide = 0;
 let terkirim = null;
 /* ongkir otomatis (Biteship lewat api/ongkir.php); tidak disimpan di browser karena kutipan harga berlaku 2 jam */
-let ongkirAktif = false, ongkirManual = false, opsiOngkir = [], pilihOngkir = null, ongkirKunci = "";
+let ongkirAktif = false, ongkirManual = false, opsiOngkir = [], pilihOngkir = null, ongkirKunci = "", ongkirInstan = false, petaPembeli = null, pinPembeli = null;
 let voucherAktif = null;       // { kode } setelah dicek
 let lines = baca("anekamedica-pesanan", []);
 let draft = Object.assign(
-  { name: "", address: "", kecamatan: "", city: "", pos: "", phone: "", courier: TOKO.kurir[0], note: "", invoice: false, invoiceName: "", voucher: "" },
+  { name: "", address: "", kecamatan: "", city: "", pos: "", phone: "", courier: TOKO.kurir[0], note: "", invoice: false, invoiceName: "", voucher: "", titik: "" },
   baca("anekamedica-alamat", {})
 );
 let favorit = new Set(baca("anekamedica-favorit", []).map(String));
@@ -616,11 +616,13 @@ function ubahQty(kunci, qty) {
 }
 
 /* ---------- ongkir otomatis ---------- */
-function kunciOngkir() { return draft.pos.trim() + "|" + rinciKeranjang().map((i) => i.kunci + "x" + i.qty).join(","); }
+function kunciOngkir() { return draft.pos.trim() + "|" + (ongkirInstan ? draft.titik || "" : "") + "|" + rinciKeranjang().map((i) => i.kunci + "x" + i.qty).join(","); }
 function renderOngkir() {
   if (!ongkirAktif) return;
-  if (ongkirKunci && ongkirKunci !== kunciOngkir()) { opsiOngkir = []; pilihOngkir = null; ongkirKunci = ""; $("status-ongkir").textContent = "Keranjang atau kode pos berubah. Tekan Cek ongkir lagi."; }
+  if (ongkirKunci && ongkirKunci !== kunciOngkir()) { opsiOngkir = []; pilihOngkir = null; ongkirKunci = ""; $("status-ongkir").textContent = "Keranjang, kode pos, atau titik lokasi berubah. Tekan Cek ongkir lagi."; }
   $("blok-ongkir").hidden = ongkirManual;
+  $("blok-titik").hidden = !ongkirInstan;
+  $("status-titik").textContent = draft.titik ? "Titik lokasi terpasang." : "";
   $("label-kurir").hidden = !ongkirManual;
   $("cek-ongkir").disabled = !/^\d{5}$/.test(draft.pos.trim()) || !rinciKeranjang().length;
   $("pilihan-ongkir").innerHTML = opsiOngkir.map((o) => `
@@ -635,7 +637,7 @@ async function cekOngkir() {
   try {
     const r = await fetch("/api/ongkir.php", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pos: draft.pos.trim(), item: rinci.map((i) => ({ id: i.barang.no, v: i.v, qty: i.qty })) })
+      body: JSON.stringify({ pos: draft.pos.trim(), titik: ongkirInstan ? draft.titik || "" : "", item: rinci.map((i) => ({ id: i.barang.no, v: i.v, qty: i.qty })) })
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -647,7 +649,8 @@ async function cekOngkir() {
     opsiOngkir = j.layanan || [];
     pilihOngkir = null;
     ongkirKunci = kunciOngkir();
-    $("status-ongkir").textContent = "Berat kirim " + (j.berat >= 1000 ? (j.berat / 1000).toLocaleString("id-ID") + " kg" : j.berat + " gram") + ". Pilih kurir:";
+    const catatanInstan = j.instan === "perlu_titik" ? " Pasang titik lokasi di atas untuk melihat ongkir Gojek." : j.instan === "tidak_terjangkau" ? " Gojek tidak tersedia untuk titik ini." : "";
+    $("status-ongkir").textContent = "Berat kirim " + (j.berat >= 1000 ? (j.berat / 1000).toLocaleString("id-ID") + " kg" : j.berat + " gram") + "." + catatanInstan + " Pilih kurir:";
   } catch (e) {
     $("status-ongkir").textContent = "Ongkir belum bisa dihitung. Periksa koneksi lalu coba lagi.";
   }
@@ -657,7 +660,51 @@ if (PAKAI_DB) {
   fetch("/api/toko.php", { cache: "no-store" }).then((r) => r.json()).then((j) => {
     if (Array.isArray(j.rekening) && j.rekening.length) { TOKO.rekening = j.rekening; if (terkirim) renderKeranjang(); }
   }).catch(() => {});
-  fetch("/api/ongkir.php", { cache: "no-store" }).then((r) => r.json()).then((j) => { ongkirAktif = !!j.aktif; renderKeranjang(); }).catch(() => {});
+  fetch("/api/ongkir.php", { cache: "no-store" }).then((r) => r.json()).then((j) => { ongkirAktif = !!j.aktif; ongkirInstan = !!j.instan; renderKeranjang(); }).catch(() => {});
+}
+/* ---------- pin peta pembeli untuk kurir instan (Gojek); peta OpenStreetMap dimuat hanya saat dibuka ---------- */
+let janjiLeaflet = null;
+function muatLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (!janjiLeaflet) janjiLeaflet = new Promise((ok, gagal) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/vendor/leaflet/leaflet.css"; document.head.appendChild(css);
+    const s = document.createElement("script"); s.src = "/vendor/leaflet/leaflet.js"; s.onload = ok; s.onerror = gagal; document.head.appendChild(s);
+  });
+  return janjiLeaflet;
+}
+function pasangTitik(lat, lng) {
+  draft.titik = lat.toFixed(6) + "," + lng.toFixed(6);
+  if (petaPembeli) { if (pinPembeli) pinPembeli.setLatLng([lat, lng]); else pinPembeli = L.marker([lat, lng]).addTo(petaPembeli); }
+  simpan();
+  renderKeranjang();
+}
+async function bukaPeta() {
+  $("panel-peta").hidden = false;
+  if (petaPembeli) { petaPembeli.invalidateSize(); return; }
+  $("status-titik").textContent = "Memuat peta…";
+  try { await muatLeaflet(); } catch (e) { $("status-titik").textContent = "Peta belum bisa dimuat. JNE dan J&T tetap bisa dipilih."; return; }
+  L.Icon.Default.imagePath = "/vendor/leaflet/images/";
+  const m = /^(-?\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/.exec(draft.titik || "");
+  const awal = m ? [parseFloat(m[1]), parseFloat(m[2])] : [-6.2, 106.85];
+  petaPembeli = L.map("peta-pembeli").setView(awal, m ? 17 : 11);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(petaPembeli);
+  if (m) pinPembeli = L.marker(awal).addTo(petaPembeli);
+  petaPembeli.on("click", (e) => pasangTitik(e.latlng.lat, e.latlng.lng));
+  renderKeranjang();
+}
+function lokasiSaya() {
+  if (!navigator.geolocation) { $("status-titik").textContent = "Browser ini tidak bisa membaca lokasi. Ketuk peta saja."; return; }
+  $("status-titik").textContent = "Membaca lokasi…";
+  navigator.geolocation.getCurrentPosition((p) => {
+    pasangTitik(p.coords.latitude, p.coords.longitude);
+    if (petaPembeli) petaPembeli.setView([p.coords.latitude, p.coords.longitude], 17);
+  }, () => { $("status-titik").textContent = "Lokasi tidak bisa dibaca. Ketuk peta saja."; }, { enableHighAccuracy: true, timeout: 10000 });
+}
+function hapusTitik() {
+  draft.titik = "";
+  if (pinPembeli && petaPembeli) { petaPembeli.removeLayer(pinPembeli); pinPembeli = null; }
+  simpan();
+  renderKeranjang();
 }
 document.addEventListener("change", (e) => {
   /* jumlah yang diketik langsung, di detail barang dan di keranjang */
@@ -1069,6 +1116,9 @@ document.body.addEventListener("click", (e) => {
   else if (t.id === "kirim") kirimWhatsApp();
   else if (t.id === "pakai-voucher") pakaiVoucher();
   else if (t.id === "cek-ongkir") cekOngkir();
+  else if (t.id === "buka-peta") bukaPeta();
+  else if (t.id === "lokasi-saya") { bukaPeta().then(lokasiSaya); }
+  else if (t.id === "hapus-titik") hapusTitik();
   else if (t.id === "naik") window.scrollTo({ top: 0, behavior: kurangGerak.matches ? "auto" : "smooth" });
   else if (t.id === "kosongkan") { lines = []; terkirim = null; voucherAktif = null; simpan(); renderKeranjang(); }
   else if (t.id === "reset-filter") { query = ""; urut = ""; hargaMin = hargaMaks = 0; hanyaTersedia = false; category = "Semua"; $("cari").value = ""; $("urut").value = ""; $("hmin").value = ""; $("hmaks").value = ""; $("tersedia").checked = false; batasDatar = 24; renderEtalase(); }

@@ -60,7 +60,7 @@ try {
     [$item, $subtotal, $totalBerat] = hitungKeranjang($baris);
 
     /* Ongkir Biteship yang dipilih pembeli: harus kutipan dari server untuk kode pos dan berat yang sama, paling lama 2 jam. */
-    $ongkir = null; $kurirKode = ''; $layananKode = '';
+    $ongkir = null; $kurirKode = ''; $layananKode = ''; $catatanAdmin = null;
     $kutip = preg_replace('/[^a-f0-9]/', '', (string)($in['kutip'] ?? ''));
     if ($kutip !== '') {
         $q = $pdo->prepare('SELECT * FROM ongkir_kutip WHERE id = ? AND waktu > ?');
@@ -70,7 +70,10 @@ try {
             jsonKeluar(409, ['error' => 'ongkir berubah', 'ongkir' => 'ulang']);
         }
         $ongkir = (int)$k['harga']; $kurirKode = $k['kurir_kode']; $layananKode = $k['layanan_kode'];
-        $data['kurir'] = mb_substr($k['label'], 0, 40);
+        [$labelKurir, $titikKutip] = array_pad(explode('|', (string)$k['label'], 2), 2, '');
+        $data['kurir'] = mb_substr($labelKurir, 0, 40);
+        /* kurir instan: titik pin pembeli dari kutipan disimpan untuk pickup (admin bisa membetulkannya di catatan admin) */
+        if ($titikKutip !== '' && titikPeta($titikKutip)) $catatanAdmin = 'Titik peta pembeli: ' . $titikKutip;
     }
 
     $pdo->beginTransaction();
@@ -81,11 +84,11 @@ try {
     $kode = 'AM-' . date('ymd') . '-' . str_pad((string)$urut, 4, '0', STR_PAD_LEFT);
 
     $pdo->prepare('INSERT INTO pesanan (kode, nama_penerima, telepon, alamat, kecamatan, kota, kode_pos, kurir, kurir_kode, layanan_kode,
-                   catatan, perlu_invoice, nama_invoice, kode_voucher, subtotal, ongkir, total_berat_gram, ip_hash, dibuat)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())')
+                   catatan, perlu_invoice, nama_invoice, kode_voucher, subtotal, ongkir, total_berat_gram, ip_hash, catatan_admin, dibuat)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())')
         ->execute([$kode, $data['nama'], $data['telepon'], $data['alamat'], $data['kecamatan'], $data['kota'], $data['pos'],
                    $data['kurir'], $kurirKode, $layananKode, $data['catatan'], $data['invoice'] ? 1 : 0,
-                   $data['invoice'] ? $data['namaInvoice'] : '', $data['voucher'], $subtotal, $ongkir, $totalBerat, $ip]);
+                   $data['invoice'] ? $data['namaInvoice'] : '', $data['voucher'], $subtotal, $ongkir, $totalBerat, $ip, $catatanAdmin]);
     $idPesanan = (int)$pdo->lastInsertId();
     $simpanItem = $pdo->prepare('INSERT INTO pesanan_item (pesanan_id, produk_id, nama_produk, varian, harga, qty, berat_gram) VALUES (?, ?, ?, ?, ?, ?, ?)');
     foreach ($item as $i) $simpanItem->execute([$idPesanan, $i['id'], $i['nama'], $i['varian'], $i['harga'], $i['qty'], $i['berat']]);

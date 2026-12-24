@@ -341,6 +341,11 @@
   .terkirim ol { margin: 4px 0 8px; padding-left: 20px; }
   #blok-ongkir { margin: 0 0 12px; }
   #cek-ongkir { width: 100%; }
+  #blok-titik { margin: 0 0 10px; }
+  .tombol-garis { border: 1px solid var(--line); background: white; color: inherit; min-height: 40px; border-radius: 8px; padding: 0 12px; font-weight: 600; width: 100%; }
+  #peta-pembeli { height: 260px; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; }
+  .baris-titik { display: flex; gap: 8px; }
+  .baris-titik .tombol-garis { flex: 1; }
   .opsi-ongkir { display: flex; gap: 10px; align-items: center; background: white; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; cursor: pointer; font-weight: 400; }
   .opsi-ongkir input { width: auto; min-height: 0; margin: 0; }
   .opsi-ongkir span { flex: 1; }
@@ -456,6 +461,15 @@
         <select id="kurir"></select>
       </label>
       <div id="blok-ongkir" hidden>
+        <div id="blok-titik" hidden>
+          <button type="button" class="tombol-garis" id="buka-peta">Pasang titik lokasi untuk Gojek (opsional)</button>
+          <div id="panel-peta" hidden>
+            <p class="kecil">Ketuk lokasi rumah di peta. Gojek hanya untuk alamat yang dekat dengan gudang di Jakarta Utara; JNE dan J&amp;T tetap muncul tanpa titik.</p>
+            <div id="peta-pembeli"></div>
+            <div class="baris-titik"><button type="button" class="tombol-garis" id="lokasi-saya">Pakai lokasi saya</button><button type="button" class="tombol-garis" id="hapus-titik">Hapus titik</button></div>
+          </div>
+          <p class="kecil" id="status-titik" aria-live="polite"></p>
+        </div>
         <button type="button" class="tombol-ghost" id="cek-ongkir">Cek ongkir</button>
         <div id="pilihan-ongkir" role="radiogroup" aria-label="Pilih layanan kurir"></div>
         <p class="kecil" id="status-ongkir" aria-live="polite"></p>
@@ -489,7 +503,7 @@
   </div>
 </div>
 
-<script src="/config.js"></script>
-<script src="/app.js?v=20261222a"></script>
+<script src="/config.js?v=20261224a"></script>
+<script src="/app.js?v=20261224a"></script>
 </body>
 </html>
