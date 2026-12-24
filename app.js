@@ -93,7 +93,7 @@ const grupTerbuka = new Set();
 let slide = 0;
 let terkirim = null;
 /* ongkir otomatis (Biteship lewat api/ongkir.php); tidak disimpan di browser karena kutipan harga berlaku 2 jam */
-let ongkirAktif = false, ongkirManual = false, opsiOngkir = [], pilihOngkir = null, ongkirKunci = "", ongkirInstan = false, petaPembeli = null, pinPembeli = null;
+let ongkirAktif = false, ongkirSudahDicek = false, ongkirManual = false, opsiOngkir = [], pilihOngkir = null, ongkirKunci = "", ongkirInstan = false, petaPembeli = null, pinPembeli = null;
 let voucherAktif = null;       // { kode } setelah dicek
 let lines = baca("anekamedica-pesanan", []);
 let draft = Object.assign(
@@ -233,7 +233,7 @@ function renderToko() {
 
   const pita = [
     [TOKO.nama, TOKO.kota].filter(Boolean).join(" · "),
-    "Ongkir dihitung setelah alamat lengkap masuk",
+    "Ongkir dihitung otomatis saat pesan",
     "Kurir: " + kurirDipakai,
     WA_OK ? "Pembayaran dikonfirmasi penjual di WhatsApp" : "Pemesanan online segera dibuka"
   ].map((t) => "<span>" + esc(t) + "</span>");
@@ -242,13 +242,13 @@ function renderToko() {
   $("info").innerHTML = `
     <div class="kotak biru">
       <div class="kecil">${TOKO.kota ? "Dikirim dari " + esc(TOKO.kota) : "Pengiriman"}</div>
-      <h2>Ongkir dihitung setelah alamat masuk.</h2>
-      <p>Pilih ${esc(kurirDipakai.replace(/&/g, "&"))}. Penjual membalas dengan nominal ongkir sebelum Anda transfer.</p>
+      <h2 id="info-ongkir-judul">Ongkir dihitung otomatis.</h2>
+      <p id="info-ongkir-isi">${esc(teksInfoOngkir())}</p>
     </div>
     <div class="kotak merah-kotak">
       ${WA_OK ? `
       <div class="kecil">Pesan lewat WhatsApp</div>
-      <h2>Kirim pesanan, bayar setelah ongkir jelas.</h2>
+      <h2>Kirim pesanan, bayar sesuai total.</h2>
       <p>Barang dikirim setelah dana tercatat masuk di rekening penjual.</p>` : `
       <div class="kecil">Pemesanan</div>
       <h2>Chat WhatsApp toko segera dibuka.</h2>
@@ -257,8 +257,8 @@ function renderToko() {
 
   $("langkah").innerHTML = `
     <article><div class="nomor">1</div><h2>Pilih barang</h2><p>Dari banner, kotak pencarian, atau kategori.</p></article>
-    <article><div class="nomor">2</div><h2>Isi alamat</h2><p>Nama penerima, alamat, kecamatan, kota, kode pos, dan kurir.</p></article>
-    <article><div class="nomor">3</div><h2>Kirim ke WhatsApp</h2><p>Penjual membalas dengan ongkir dan nomor rekening. Bayar, lalu kirim bukti transfer.</p></article>`;
+    <article><div class="nomor">2</div><h2>Isi alamat</h2><p id="langkah-alamat">Nama penerima, alamat, kecamatan, kota, dan kode pos. Tekan Cek ongkir, lalu pilih kurir.</p></article>
+    <article><div class="nomor">3</div><h2>Kirim ke WhatsApp</h2><p id="langkah-bayar">Total sudah termasuk ongkir. Transfer ke rekening resmi, lalu kirim bukti transfer.</p></article>`;
 
   $("jaminan").innerHTML = [
     [S('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'), "Bantuan pelanggan",
@@ -616,6 +616,21 @@ function ubahQty(kunci, qty) {
 }
 
 /* ---------- ongkir otomatis ---------- */
+function teksInfoOngkir() {
+  if (ongkirAktif || !ongkirSudahDicek) return "Isi kode pos, tekan Cek ongkir, lalu pilih " + TOKO.kurir.join(", ").replace(/, ([^,]*)$/, ", atau $1") + ". Untuk Gojek, tandai titik alamat di peta. Ongkir langsung masuk ke total bayar.";
+  return "Pilih " + kurirDipakai + ". Penjual membalas dengan nominal ongkir lewat WhatsApp sebelum Anda transfer.";
+}
+function perbaruiInfoOngkir() {
+  const j = $("info-ongkir-judul"), i = $("info-ongkir-isi");
+  if (!j || !i) return;
+  j.textContent = ongkirAktif ? "Ongkir dihitung otomatis." : "Ongkir dikonfirmasi penjual.";
+  i.textContent = teksInfoOngkir();
+  if (!ongkirAktif) {
+    const a = $("langkah-alamat"), b = $("langkah-bayar");
+    if (a) a.textContent = "Nama penerima, alamat, kecamatan, kota, kode pos, dan kurir.";
+    if (b) b.textContent = "Penjual membalas dengan ongkir. Transfer ke rekening resmi, lalu kirim bukti transfer.";
+  }
+}
 function kunciOngkir() { return draft.pos.trim() + "|" + (ongkirInstan ? draft.titik || "" : "") + "|" + rinciKeranjang().map((i) => i.kunci + "x" + i.qty).join(","); }
 function renderOngkir() {
   if (!ongkirAktif) return;
@@ -660,7 +675,7 @@ if (PAKAI_DB) {
   fetch("/api/toko.php", { cache: "no-store" }).then((r) => r.json()).then((j) => {
     if (Array.isArray(j.rekening) && j.rekening.length) { TOKO.rekening = j.rekening; if (terkirim) renderKeranjang(); }
   }).catch(() => {});
-  fetch("/api/ongkir.php", { cache: "no-store" }).then((r) => r.json()).then((j) => { ongkirAktif = !!j.aktif; ongkirInstan = !!j.instan; renderKeranjang(); }).catch(() => {});
+  fetch("/api/ongkir.php", { cache: "no-store" }).then((r) => r.json()).then((j) => { ongkirAktif = !!j.aktif; ongkirInstan = !!j.instan; ongkirSudahDicek = true; perbaruiInfoOngkir(); renderKeranjang(); }).catch(() => { ongkirSudahDicek = true; perbaruiInfoOngkir(); });
 }
 /* ---------- pin peta pembeli untuk kurir instan (Gojek); peta OpenStreetMap dimuat hanya saat dibuka ---------- */
 let janjiLeaflet = null;
