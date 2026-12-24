@@ -844,9 +844,9 @@ function isiDetail() {
         ? `<a href="${esc(waLink("Halo " + TOKO.nama + ", boleh minta foto " + p.name + " (kode " + p.no + ")?"))}" target="_blank" rel="noopener">Minta foto</a>` : ""}</div>`;
   const thumbs = p.fotos.length > 1
     ? `<div class="thumbs">${p.fotos.slice(0, 8).map((f, i) => `<button type="button" class="thumb ${f === gambar ? "aktif" : ""}" data-foto="${i}" aria-label="Foto ${i + 1}">${imgTag(f, "", { w: 64, h: 64 })}</button>`).join("")}</div>` : "";
+  const videoYt = linkYt(p) ? `<p class="video-yt">Ingin penjelasan lengkap dan melihat produknya? <a href="${esc(linkYt(p))}" target="_blank" rel="noopener">Tonton videonya di YouTube</a></p>` : "";
   const video = [linkIg(p) ? `<a class="tombol-ghost" href="${esc(linkIg(p))}" target="_blank" rel="noopener">Video di Instagram</a>` : "",
-    linkFb(p) ? `<a class="tombol-ghost" href="${esc(linkFb(p))}" target="_blank" rel="noopener">Video di Facebook</a>` : "",
-    linkYt(p) ? `<a class="tombol-ghost" href="${esc(linkYt(p))}" target="_blank" rel="noopener">Video di YouTube</a>` : ""].join("");
+    linkFb(p) ? `<a class="tombol-ghost" href="${esc(linkFb(p))}" target="_blank" rel="noopener">Video di Facebook</a>` : ""].join("");
   const satuan = hargaSatuan(p, av ? av.nama : "", detailN);
   const hargaSekarang = av ? av.harga : satuan < p.price ? satuan : null;
   const hargaHtml = hargaSekarang
@@ -889,6 +889,7 @@ function isiDetail() {
           ${WA_OK ? `<a class="tombol-ghost" href="${esc(waLink("Halo " + TOKO.nama + ", saya tanya barang ini: " + p.name + " (kode " + p.no + (av ? ", varian " + av.nama : "") + ") " + location.origin + "/#p=" + p.no))}" target="_blank" rel="noopener">Tanya lewat WhatsApp</a>` : ""}
           <button type="button" class="tombol-ghost" id="bagikan">Bagikan</button>
         </div>
+        ${videoYt}
         ${video ? `<div class="video-link"><div class="kecil">Lihat video barang ini</div>${video}</div>` : ""}
         ${p.tes ? `<p class="peringatan">Alat tes cepat: gunakan sesuai petunjuk pemakaian dan konsultasikan hasil dengan tenaga kesehatan.</p>` : ""}
       </div>

@@ -34,7 +34,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $link = [];
     foreach ($polaLink as $k => $pola) {
         $v = trim((string)($_POST[$k] ?? ''));
-        if ($v !== '' && !preg_match($pola, $v)) $galat[] = "link $k harus diawali alamat resmi (https://...)";
+        if ($v !== '' && (!preg_match($pola, $v) || preg_match('/[\s"<>]/', $v))) $galat[] = "link $k harus diawali alamat resmi (https://...)";
         $link[$k] = mb_substr($v, 0, 255);
     }
     if ($galat) {
@@ -124,8 +124,9 @@ kepala('[' . $p['id'] . '] ' . $p['nama'], 'produk.php');
     <div class="isian">
       <label>Video Instagram <input name="ig" value="<?= e($p['ig']) ?>" placeholder="https://www.instagram.com/..."></label>
       <label>Video Facebook <input name="fb" value="<?= e($p['fb']) ?>" placeholder="https://www.facebook.com/..."></label>
-      <label>Video YouTube <input name="yt" value="<?= e($p['yt']) ?>" placeholder="https://youtu.be/..."></label>
+      <label>Link video YouTube <input name="yt" value="<?= e($p['yt']) ?>" placeholder="https://youtu.be/..."></label>
     </div>
+    <p class="kecil">Link video YouTube berlaku untuk semua varian barang ini. Bila diisi, halaman barang menampilkan "Ingin penjelasan lengkap dan melihat produknya? Tonton videonya di YouTube". Kosongkan untuk menghapus.</p>
     <label>Deskripsi <textarea name="deskripsi" rows="10"><?= e($p['deskripsi']) ?></textarea></label>
   </section>
   <button type="submit">Simpan barang</button>
