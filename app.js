@@ -572,6 +572,20 @@ function kekurangan() {
   if (ongkirAktif && !ongkirManual && /^\d{5}$/.test(draft.pos.trim()) && !pilihOngkir) k.push("tekan Cek ongkir lalu pilih kurir");
   return k;
 }
+/* satu hitungan untuk laci, layar sukses, dan pesan WhatsApp; admin/pesanan.php memakai label yang sama.
+   Hanya baris yang benar-benar berlaku: tidak ada biaya layanan, dan potongan muncul hanya bila voucher terpakai. */
+function hitungBayar(subtotal, potongan, ongkir) {
+  return { subtotal, potongan, kodeVoucher: potongan ? voucherAktif.kode : "", ongkir: ongkir ? { label: ongkir.label, harga: ongkir.harga } : null, total: subtotal - potongan + (ongkir ? ongkir.harga : 0) };
+}
+const labelTotal = (b) => (b.ongkir ? "Total pembayaran" : "Total sementara");
+function htmlRincianBayar(b, jumlah) {
+  return `<dl class="rincian">
+    <div><dt>Subtotal pesanan <span class="kecil">(${jumlah.toLocaleString("id-ID")} barang)</span></dt><dd>${rupiah(b.subtotal)}</dd></div>
+    <div><dt>Subtotal pengiriman${b.ongkir ? `<br><span class="kecil">${esc(b.ongkir.label)}</span>` : ""}</dt><dd${b.ongkir ? "" : ' class="belum"'}>${b.ongkir ? rupiah(b.ongkir.harga) : ongkirAktif && !ongkirManual ? "Belum dipilih" : "Dikonfirmasi penjual"}</dd></div>
+    ${b.potongan ? `<div><dt>Voucher diskon<br><span class="kecil">${esc(b.kodeVoucher)}, dikonfirmasi penjual</span></dt><dd class="potong">−${rupiah(b.potongan)}</dd></div>` : ""}
+    <div class="jumlah-akhir"><dt>${labelTotal(b)}</dt><dd>${rupiah(b.total)}</dd></div>
+  </dl>`;
+}
 function renderKeranjang() {
   renderOngkir();
   const rinci = rinciKeranjang();
@@ -579,10 +593,12 @@ function renderKeranjang() {
   const subtotal = rinci.reduce((t, i) => t + i.harga * i.qty, 0);
   const potongan = hitungPotongan(subtotal);
   $("jumlah").textContent = jumlah;
-  $("subtotal").innerHTML = `Subtotal barang <strong>${rupiah(subtotal)}</strong>` +
-    (potongan ? `<br>Voucher ${esc(voucherAktif.kode)}: <strong>−${rupiah(potongan)}</strong> (dikonfirmasi penjual)<br>Total barang <strong>${rupiah(subtotal - potongan)}</strong>` : "") +
-    (pilihOngkir ? `<br>Ongkir ${esc(pilihOngkir.label)}: <strong>${rupiah(pilihOngkir.harga)}</strong><br>Total bayar <strong>${rupiah(subtotal - potongan + pilihOngkir.harga)}</strong>`
-      : `<br>Ongkir belum termasuk, dikonfirmasi penjual.`);
+  const bayar = hitungBayar(subtotal, potongan, pilihOngkir);
+  $("rincian-bayar").hidden = !rinci.length;
+  $("rincian-bayar").innerHTML = rinci.length ? "<h2>Rincian pembayaran</h2>" + htmlRincianBayar(bayar, jumlah) +
+    (bayar.ongkir ? "" : `<p class="kecil">${ongkirAktif && !ongkirManual ? "Total belum termasuk ongkir. Isi kode pos, tekan Cek ongkir, lalu pilih kurir." : "Total belum termasuk ongkir. Penjual mengonfirmasi ongkir lewat WhatsApp."}</p>`) : "";
+  $("total-kaki").hidden = !rinci.length;
+  $("total-kaki").innerHTML = rinci.length ? `<span class="kecil">${labelTotal(bayar)}</span><strong>${rupiah(bayar.total)}</strong>${bayar.ongkir ? "" : '<span class="kecil">Belum termasuk ongkir</span>'}` : "";
   $("isi-keranjang").innerHTML = rinci.length ? rinci.map((i) => `
     <div class="item">
       <p><strong>${esc(i.barang.name)}</strong>${i.v ? `<br><span class="kecil">Varian: ${esc(i.v)}</span>` : ""}<br>${rupiah(i.harga * i.qty)}${i.harga < i.barang.price && i.barang.grosir.length ? `<br><span class="kecil">Harga grosir ${rupiah(i.harga)} per pcs</span>` : ""}</p>
@@ -747,7 +763,8 @@ function htmlTerkirim() {
   const t = terkirim;
   const lacak = Object.keys(TOKO.linkLacak || {}).filter((k) => /^https:\/\//.test(TOKO.linkLacak[k]));
   return `<div class="terkirim">
-    <p>Pesanan <strong>${esc(t.kode)}</strong> dibuka di WhatsApp. ${t.ongkir ? `Total bayar <strong>${rupiah(t.total)}</strong> (sudah termasuk ongkir).` : `Total barang <strong>${rupiah(t.total)}</strong> (belum ongkir).`}</p>
+    <p>Pesanan <strong>${esc(t.kode)}</strong> dibuka di WhatsApp.${t.ongkir ? "" : " Total di bawah belum termasuk ongkir."}</p>
+    ${htmlRincianBayar(t.bayar, t.jumlah)}
     <p><strong>Langkah berikutnya</strong></p>
     <ol>
       <li>${t.ongkir ? "Kirim pesan yang sudah terisi di WhatsApp, lalu tunggu penjual mengonfirmasi stok." : "Tunggu penjual membalas dengan ongkir dan total bayar."}</li>
@@ -983,19 +1000,21 @@ async function kirimWhatsApp() {
   if (!kode) kode = kodePesanan();
   const subtotal = baris.reduce((t, i) => t + i.harga * i.qty, 0);
   const potongan = hitungPotongan(subtotal);
+  const bayar = hitungBayar(subtotal, potongan, ongkirFix);
   const teks = [
     "Halo " + TOKO.nama + ", saya mau pesan.",
     "Kode pesanan: " + kode,
     "",
     ...baris.map((i, n) => (n + 1) + ". [" + i.no + "] " + i.nama + (i.v ? " (" + i.v + ")" : "") + " x" + i.qty + " — " + rupiah(i.harga * i.qty)),
     "",
-    "Subtotal barang: " + rupiah(subtotal),
-    potongan ? "Voucher " + voucherAktif.kode + ": -" + rupiah(potongan) + " (mohon dikonfirmasi)" : null,
-    potongan ? "Total barang: " + rupiah(subtotal - potongan) : null,
+    "Rincian pembayaran",
+    "Subtotal pesanan: " + rupiah(bayar.subtotal),
+    "Subtotal pengiriman: " + (bayar.ongkir ? rupiah(bayar.ongkir.harga) : "mohon info ongkir"),
+    potongan ? "Voucher diskon " + bayar.kodeVoucher + ": -" + rupiah(potongan) + " (mohon dikonfirmasi)" : null,
+    labelTotal(bayar) + ": " + rupiah(bayar.total) + (bayar.ongkir ? "" : " (belum termasuk ongkir)"),
     draft.voucher.trim() && !potongan ? "Kode voucher: " + draft.voucher.trim().toUpperCase() + " (mohon dicek)" : null,
+    "",
     "Ekspedisi: " + (ongkirFix ? ongkirFix.label : draft.courier),
-    ongkirFix ? "Ongkir: " + rupiah(ongkirFix.harga) : null,
-    ongkirFix ? "Total bayar: " + rupiah(subtotal - potongan + ongkirFix.harga) : null,
     "Penerima: " + draft.name.trim() + " (" + draft.phone.trim() + ")",
     "Alamat: " + draft.address.trim() + ", Kec. " + draft.kecamatan.trim() + ", " + draft.city.trim() + " " + draft.pos.trim(),
     TOKO.layaniInvoice && draft.invoice ? "Invoice: ya, atas nama " + draft.invoiceName.trim() : null,
@@ -1006,7 +1025,7 @@ async function kirimWhatsApp() {
   ].filter((b) => b !== null).join("\n");
   if (tab) { tab.opener = null; tab.location.href = waLink(teks); }
   else location.href = waLink(teks);
-  terkirim = { kode, total: subtotal - potongan + (ongkirFix ? ongkirFix.harga : 0), ongkir: !!ongkirFix };
+  terkirim = { kode, ongkir: !!ongkirFix, bayar, jumlah: baris.reduce((t, i) => t + i.qty, 0) };
   renderKeranjang();
   document.querySelector(".isi-laci").scrollTop = 0;
 }

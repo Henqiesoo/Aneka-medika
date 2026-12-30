@@ -352,6 +352,21 @@
   .opsi-ongkir input { width: auto; min-height: 0; margin: 0; }
   .opsi-ongkir span { flex: 1; }
   .opsi-ongkir strong { white-space: nowrap; }
+  .rincian-bayar { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 12px; }
+  .rincian-bayar h2 { margin: 0 0 8px; font-size: 16px; }
+  .rincian-bayar > .kecil { margin: 8px 0 0; }
+  .rincian { margin: 0; font-size: 14px; }
+  .rincian div { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; }
+  .rincian dt { min-width: 0; overflow-wrap: anywhere; }
+  .rincian dd { margin: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rincian .belum { color: var(--muted); }
+  .rincian .potong { color: var(--primary); }
+  .rincian .jumlah-akhir { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; font-size: 16px; font-weight: 700; }
+  .terkirim .rincian { background: white; border: 1px solid #b6dcc0; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+  .kaki-bayar { display: flex; align-items: center; gap: 12px; }
+  .kaki-bayar p { margin: 0; flex: none; display: flex; flex-direction: column; line-height: 1.3; }
+  .kaki-bayar p strong { font-size: 18px; color: var(--primary); font-variant-numeric: tabular-nums; }
+  .kaki-bayar .merah { flex: 1; min-width: 0; height: auto; min-height: 48px; padding: 6px 14px; line-height: 1.25; }
   .rekening { background: white; border: 1px solid #b6dcc0; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
   .rekening p { margin: 4px 0; }
   .salin { margin-left: 8px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 99px; background: white; font-size: 12px; }
@@ -488,10 +503,13 @@
       </div>
       <p class="kecil" id="catatan-voucher"></p>
       <p class="aman"><strong>Bayar aman:</strong> transfer hanya ke rekening resmi toko yang tertera setelah pesanan dikirim, atau yang dikirim dari WhatsApp resmi toko. Toko tidak pernah meminta OTP, PIN, atau data kartu. Kenali nomor WhatsApp resmi toko di bagian bawah halaman.</p>
-      <p class="kecil" id="subtotal"></p>
+      <section class="rincian-bayar" id="rincian-bayar" aria-label="Rincian pembayaran" hidden></section>
     </div>
     <div class="laci-kaki">
-      <button class="merah" id="kirim" type="button" style="width:100%">Kirim pesanan ke WhatsApp</button>
+      <div class="kaki-bayar">
+        <p id="total-kaki" aria-live="polite" hidden></p>
+        <button class="merah" id="kirim" type="button">Kirim pesanan ke WhatsApp</button>
+      </div>
       <p class="petunjuk" id="petunjuk" aria-live="polite"></p>
       <button class="kosongkan" id="kosongkan" type="button" hidden>Kosongkan pesanan</button>
     </div>
@@ -506,6 +524,6 @@
 </div>
 
 <script src="/config.js?v=20261224a"></script>
-<script src="/app.js?v=20261224c"></script>
+<script src="/app.js?v=20261231a"></script>
 </body>
 </html>

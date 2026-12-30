@@ -46,3 +46,5 @@ button { font: inherit; padding: .55rem 1.1rem; border: 0; border-radius: 4px; b
 .halaman-masuk { display: grid; place-items: center; min-height: 100vh; }
 .kotak-masuk { width: min(380px, 92vw); background: #fff; border: 1px solid var(--garis); border-radius: 6px; padding: 1.5rem; }
 textarea[readonly] { font-family: ui-monospace, monospace; font-size: .8rem; }
+.judul-rincian { margin-top: 1.2rem; }
+.rincian td { padding-left: 0; padding-right: 0; }

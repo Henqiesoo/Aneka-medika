@@ -113,8 +113,13 @@ kepala('Pesanan ' . $p['kode'], 'index.php');
       <?php endforeach ?>
       </tbody>
     </table>
-    <p>Subtotal <?= rp($p['subtotal']) ?><?= $p['potongan'] ? ' · potongan −' . rp($p['potongan']) : '' ?><?= $p['ongkir'] !== null ? ' · ongkir ' . rp($p['ongkir']) : '' ?><br>
-      <strong>Total <?= rp($total) ?></strong><?= $p['ongkir'] === null ? ' (ongkir belum diisi)' : '' ?></p>
+    <h2 class="judul-rincian">Rincian pembayaran</h2>
+    <table class="rincian">
+      <tr><td>Subtotal pesanan (<?= number_format((int)array_sum(array_column($item, 'qty')), 0, ',', '.') ?> barang)</td><td class="kanan"><?= rp($p['subtotal']) ?></td></tr>
+      <tr><td>Subtotal pengiriman<br><span class="kecil"><?= e($p['kurir']) ?></span></td><td class="kanan"><?= $p['ongkir'] === null ? '<span class="abu">belum diisi</span>' : rp($p['ongkir']) ?></td></tr>
+      <?php if ((int)$p['potongan']): ?><tr><td>Voucher diskon</td><td class="kanan">−<?= rp($p['potongan']) ?></td></tr><?php endif ?>
+      <tr><td><strong><?= $p['ongkir'] === null ? 'Total sementara' : 'Total pembayaran' ?></strong></td><td class="kanan"><strong><?= rp($total) ?></strong></td></tr>
+    </table>
     <p>Berat kirim: <?= $p['total_berat_gram'] === null ? 'belum bisa dihitung, ada barang yang beratnya belum diisi' : number_format((int)$p['total_berat_gram'], 0, ',', '.') . ' gram' ?></p>
   </section>
 </div>
